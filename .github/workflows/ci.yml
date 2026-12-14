@@ -70,13 +70,15 @@ jobs:
             echo "::error::${line}"
           done
           echo "::error::$(tail -n 25 build.log | tr '\n' '|' | cut -c1-3000)"
-      - name: Report APK sizes (target is under 40 MB)
+      - name: Check APK sizes (must stay under 40 MB)
         run: |
+          over=0
           for f in build/app/outputs/flutter-apk/*-release.apk; do
             mb=$(( $(stat -c %s "$f") / 1048576 ))
             echo "::notice::$(basename "$f"): ${mb} MB"
-            if [ "$mb" -ge 40 ]; then echo "::warning::$(basename "$f") is ${mb} MB, over the 40 MB target"; fi
+            if [ "$mb" -ge 40 ]; then echo "::error::$(basename "$f") is ${mb} MB, over the 40 MB limit"; over=1; fi
           done
+          exit $over
       - uses: actions/upload-artifact@v4
         with:
           name: solo-calisthenics-apk

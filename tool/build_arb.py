@@ -255,7 +255,10 @@ T = {
 "coachInboxEmpty": ("No clips waiting for review.", "لا توجد مقاطع بانتظار المراجعة."),
 "feedbackWrite": ("Technique feedback", "ملاحظات على الأداء"), "feedbackSend": ("Send feedback", "إرسال الملاحظات"),
 "feedbackDeletesClip": ("Sending the feedback deletes the clip from the server.", "إرسال الملاحظات يحذف المقطع من الخادم."),
-"illustrationOf": ("Drawing of {name}", "رسم توضيحي لتمرين {name}", {"name": S}),
+"clipOf": ("Clip of {name}", "مقطع لتمرين {name}", {"name": S}),
+"clipCredit": ("Clip: {name}", "المقطع: {name}", {"name": S}),
+"openProfile": ("Profile", "الملف الشخصي"),
+"linkOpenFailed": ("Could not open the link.", "تعذّر فتح الرابط."),
 "madeBy": ("Made by {name}", "من تطوير {name}", {"name": S}),
 "versionLabel": ("Version {version}", "الإصدار {version}", {"version": S}),
 }

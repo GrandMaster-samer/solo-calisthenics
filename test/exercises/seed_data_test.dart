@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:solo_calisthenics/features/exercises/domain/credit.dart';
 import 'package:solo_calisthenics/features/exercises/domain/exercise.dart';
 
 import '../helpers.dart';
@@ -86,13 +87,71 @@ void main() {
     }
   });
 
-  test('media files named in the seed exist in the asset folder', () {
-    for (final e in library.exercises.where((e) => e.media != null)) {
-      expect(
-        File('assets/media/exercises/${e.media}').existsSync(),
-        isTrue,
-        reason: e.id,
-      );
+  test(
+    'clips named in the seed exist, are WebP, have a poster and a version',
+    () {
+      for (final e in library.exercises.where((e) => e.media != null)) {
+        expect(e.media, endsWith('.webp'), reason: e.id);
+        expect(
+          File('assets/media/exercises/${e.media}').existsSync(),
+          isTrue,
+          reason: e.id,
+        );
+        expect(e.poster, isNotNull, reason: '${e.id} needs a poster for lists');
+        expect(
+          File('assets/media/posters/${e.poster}').existsSync(),
+          isTrue,
+          reason: e.id,
+        );
+        expect(e.mediaVersion, greaterThanOrEqualTo(1), reason: e.id);
+      }
+      for (final e in library.exercises.where((e) => e.media == null)) {
+        expect(e.poster, isNull, reason: e.id);
+      }
+    },
+  );
+
+  test(
+    'credits are safe to show: valid name, https link to a known platform',
+    () {
+      for (final e in library.exercises) {
+        if (e.creditName == null && e.creditUrl == null) continue;
+        expect(
+          e.media,
+          isNotNull,
+          reason: '${e.id}: a credit belongs to a clip',
+        );
+        expect(
+          CreditRules.isValidName(e.creditName),
+          isTrue,
+          reason: '${e.id}: ${e.creditName}',
+        );
+        if (e.creditUrl != null) {
+          expect(
+            CreditRules.safeProfileUrl(e.creditUrl),
+            isNotNull,
+            reason: '${e.id}: ${e.creditUrl}',
+          );
+        }
+      }
+    },
+  );
+
+  test('bundled clips stay inside the install-size budget', () {
+    // Keeps the base install under 40 MB (see assets/media/README.md).
+    const perClipLimit = 260 * 1024;
+    const totalLimit = 6 * 1024 * 1024;
+    var total = 0;
+    for (final dir in ['assets/media/exercises', 'assets/media/posters']) {
+      for (final f in Directory(dir).listSync().whereType<File>()) {
+        if (f.path.endsWith('.gitkeep')) continue;
+        final size = f.lengthSync();
+        total += size;
+        if (dir.endsWith('exercises')) {
+          expect(size, lessThanOrEqualTo(perClipLimit), reason: f.path);
+        }
+      }
     }
+    expect(total, lessThanOrEqualTo(totalLimit));
   });
 }

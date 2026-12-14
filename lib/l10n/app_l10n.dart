@@ -2035,11 +2035,29 @@ abstract class AppL10n {
   /// **'Sending the feedback deletes the clip from the server.'**
   String get feedbackDeletesClip;
 
-  /// No description provided for @illustrationOf.
+  /// No description provided for @clipOf.
   ///
   /// In en, this message translates to:
-  /// **'Drawing of {name}'**
-  String illustrationOf(String name);
+  /// **'Clip of {name}'**
+  String clipOf(String name);
+
+  /// No description provided for @clipCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip: {name}'**
+  String clipCredit(String name);
+
+  /// No description provided for @openProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get openProfile;
+
+  /// No description provided for @linkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link.'**
+  String get linkOpenFailed;
 
   /// No description provided for @madeBy.
   ///

@@ -56,6 +56,7 @@ dependencies:
   supabase_flutter: ^2.18.3
   video_compress: ^3.1.4
   video_player: ^2.14.1
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -89,6 +90,7 @@ flutter:
     - assets/data/
     - assets/branding/
     - assets/media/exercises/
+    - assets/media/posters/
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/IBMPlexSansArabic-OFL.txt
   fonts:

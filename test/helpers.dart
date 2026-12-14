@@ -16,7 +16,7 @@ import 'package:solo_calisthenics/features/cloud/data/clip_source.dart';
 import 'package:solo_calisthenics/features/cloud/domain/cloud_backend.dart';
 import 'package:solo_calisthenics/features/cloud/presentation/coach_screens.dart';
 import 'package:solo_calisthenics/features/exercises/data/exercise_repository.dart';
-import 'package:solo_calisthenics/features/exercises/presentation/exercise_illustration.dart';
+import 'package:solo_calisthenics/features/exercises/presentation/exercise_media.dart';
 import 'package:solo_calisthenics/features/exercises/domain/exercise.dart';
 import 'package:solo_calisthenics/features/profile/application/profile_controller.dart';
 import 'package:solo_calisthenics/features/profile/domain/profile.dart';
@@ -27,7 +27,6 @@ import 'package:solo_calisthenics/features/settings/data/settings_repository.dar
 /// The real bundled seed data.
 ExerciseLibrary loadLibrary() => ExerciseLibrary.fromJsonString(
   File('assets/data/exercises.json').readAsStringSync(),
-  illustrations: File('assets/data/illustrations.json').readAsStringSync(),
 );
 
 AppDatabase memoryDb() => AppDatabase(NativeDatabase.memory());
@@ -176,14 +175,18 @@ const testProfile = UserProfile(
 );
 
 class TestEnv {
-  TestEnv({AppDatabase? db, FakeClock? clock})
+  TestEnv({AppDatabase? db, FakeClock? clock, ExerciseLibrary? library})
     : db = db ?? memoryDb(),
-      clock = clock ?? FakeClock();
+      clock = clock ?? FakeClock(),
+      library = library ?? loadLibrary();
   final AppDatabase db;
   final FakeClock clock;
   final notifications = NoopNotificationService();
-  final library = loadLibrary();
+  final ExerciseLibrary library;
   final volume = FakeVolumeButtons();
+
+  /// Links the app tried to open.
+  final openedUrls = <Uri>[];
 
   /// Set before building the app to enable the optional cloud features.
   CloudBackend? cloud;
@@ -200,9 +203,11 @@ class TestEnv {
     exerciseLibraryProvider.overrideWithValue(library),
     notificationServiceProvider.overrideWithValue(notifications),
     clockProvider.overrideWithValue(clock.call),
-    // Looping animations would never let pumpAndSettle finish.
-    animateIllustrationsProvider.overrideWithValue(false),
     volumeButtonsProvider.overrideWithValue(volume),
+    openExternalUrlProvider.overrideWithValue((uri) async {
+      openedUrls.add(uri);
+      return true;
+    }),
     cloudBackendProvider.overrideWithValue(cloud),
     if (clipSource != null) clipSourceProvider.overrideWithValue(clipSource!),
     clipPlayerBuilderProvider.overrideWithValue((url) => Text('PLAYER $url')),

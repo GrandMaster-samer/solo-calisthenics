@@ -15,7 +15,7 @@ import '../../../core/widgets/labels.dart';
 import '../../../l10n/app_l10n.dart';
 import '../../exercises/domain/exercise.dart';
 import '../../exercises/presentation/exercise_detail_screen.dart';
-import '../../exercises/presentation/exercise_illustration.dart';
+import '../../exercises/presentation/exercise_thumbnail.dart';
 import '../../planner/domain/progression_engine.dart';
 import '../../profile/application/profile_controller.dart';
 import '../../settings/application/settings_controller.dart';
@@ -741,23 +741,11 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen>
                     Row(
                       children: [
                         if (nextDef != null) ...[
-                          Container(
+                          ExerciseThumbnail(
+                            key: const Key('next-thumbnail'),
+                            exerciseId: nextDef.id,
                             width: 92,
-                            height: 62,
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: AppColors.surface,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: ExerciseIllustration(
-                              key: const Key('next-illustration'),
-                              exerciseId: nextDef.id,
-                              color: AppColors.textPrimary,
-                              semanticLabel: illustrationLabel(
-                                context,
-                                nextDef.name.of(lang),
-                              ),
-                            ),
+                            height: 52,
                           ),
                           const SizedBox(width: 12),
                         ],

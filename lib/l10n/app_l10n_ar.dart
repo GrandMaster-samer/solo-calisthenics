@@ -1121,9 +1121,20 @@ class AppL10nAr extends AppL10n {
   String get feedbackDeletesClip => 'إرسال الملاحظات يحذف المقطع من الخادم.';
 
   @override
-  String illustrationOf(String name) {
-    return 'رسم توضيحي لتمرين $name';
+  String clipOf(String name) {
+    return 'مقطع لتمرين $name';
   }
+
+  @override
+  String clipCredit(String name) {
+    return 'المقطع: $name';
+  }
+
+  @override
+  String get openProfile => 'الملف الشخصي';
+
+  @override
+  String get linkOpenFailed => 'تعذّر فتح الرابط.';
 
   @override
   String madeBy(String name) {

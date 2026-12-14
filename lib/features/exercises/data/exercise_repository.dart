@@ -3,25 +3,18 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../domain/exercise.dart';
-import '../domain/illustration.dart';
 
 /// In-memory, read-only exercise library parsed from the bundled JSON seed.
 class ExerciseLibrary {
-  ExerciseLibrary({
-    required this.chains,
-    required List<Exercise> exercises,
-    this.illustrations = IllustrationSet.empty,
-  }) : exercises = List.unmodifiable(exercises),
-       _byId = {for (final e in exercises) e.id: e};
+  ExerciseLibrary({required this.chains, required List<Exercise> exercises})
+    : exercises = List.unmodifiable(exercises),
+      _byId = {for (final e in exercises) e.id: e};
 
   static const assetPath = 'assets/data/exercises.json';
 
   final List<ProgressionChain> chains;
   final List<Exercise> exercises;
   final Map<String, Exercise> _byId;
-
-  /// Drawn, animated guide for each exercise.
-  final IllustrationSet illustrations;
 
   Exercise? byId(String id) => _byId[id];
 
@@ -33,10 +26,7 @@ class ExerciseLibrary {
   List<ProgressionChain> chainsFor(MovementPattern pattern) =>
       chains.where((c) => c.pattern == pattern).toList();
 
-  factory ExerciseLibrary.fromJsonString(
-    String source, {
-    String? illustrations,
-  }) {
+  factory ExerciseLibrary.fromJsonString(String source) {
     final json = jsonDecode(source) as Map<String, dynamic>;
     return ExerciseLibrary(
       chains: [
@@ -54,17 +44,11 @@ class ExerciseLibrary {
             in (json['exercises'] as List).cast<Map<String, dynamic>>())
           Exercise.fromJson(e),
       ],
-      illustrations: illustrations == null
-          ? IllustrationSet.empty
-          : IllustrationSet.fromJsonString(illustrations),
     );
   }
 
-  static Future<ExerciseLibrary> load([AssetBundle? bundle]) async {
-    final b = bundle ?? rootBundle;
-    return ExerciseLibrary.fromJsonString(
-      await b.loadString(assetPath),
-      illustrations: await b.loadString(IllustrationSet.assetPath),
-    );
-  }
+  static Future<ExerciseLibrary> load([AssetBundle? bundle]) async =>
+      ExerciseLibrary.fromJsonString(
+        await (bundle ?? rootBundle).loadString(assetPath),
+      );
 }

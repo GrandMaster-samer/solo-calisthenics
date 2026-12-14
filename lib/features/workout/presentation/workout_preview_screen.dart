@@ -5,7 +5,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/labels.dart';
 import '../../../l10n/app_l10n.dart';
-import '../../exercises/presentation/exercise_illustration.dart';
+import '../../exercises/presentation/exercise_thumbnail.dart';
 import '../../exercises/presentation/library_screen.dart';
 import '../../profile/application/profile_controller.dart';
 import '../../profile/domain/profile.dart';

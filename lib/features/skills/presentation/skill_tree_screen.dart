@@ -8,7 +8,7 @@ import '../../../core/widgets/labels.dart';
 import '../../../l10n/app_l10n.dart';
 import '../../exercises/domain/exercise.dart';
 import '../../exercises/presentation/exercise_detail_screen.dart';
-import '../../exercises/presentation/exercise_illustration.dart';
+import '../../exercises/presentation/exercise_thumbnail.dart';
 import '../../exercises/presentation/exercise_media.dart';
 import '../../planner/application/planner_controller.dart';
 import '../../planner/domain/progression_engine.dart';

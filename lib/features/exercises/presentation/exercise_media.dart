@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../core/providers.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_l10n.dart';
+import '../domain/credit.dart';
 import '../domain/exercise.dart';
-import 'exercise_illustration.dart';
 
 IconData patternIcon(MovementPattern p) => switch (p) {
   MovementPattern.push => Icons.keyboard_double_arrow_up,
@@ -16,49 +15,107 @@ IconData patternIcon(MovementPattern p) => switch (p) {
   MovementPattern.statics => Icons.balance,
 };
 
-/// Looping visual guide for an exercise. A clip named in the exercise's `media`
-/// field wins (see assets/media/README.md); otherwise the app's own animated
-/// drawing is shown, and a labeled placeholder only if neither exists.
-class ExerciseMedia extends ConsumerWidget {
+/// Opens a link outside the app. Overridden in tests.
+final openExternalUrlProvider = Provider<Future<bool> Function(Uri)>(
+  (ref) =>
+      (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
+);
+
+/// Looping clip of an exercise (animated WebP named in the exercise's `media`
+/// field, see assets/media/README.md) with its credit, or a labeled placeholder
+/// while the exercise has no clip yet.
+class ExerciseMedia extends StatelessWidget {
   const ExerciseMedia({super.key, required this.exercise});
   final Exercise exercise;
 
   static const directory = 'assets/media/exercises/';
+  static const posterDirectory = 'assets/media/posters/';
+
+  @override
+  Widget build(BuildContext context) {
+    final media = exercise.media;
+    final lang = Localizations.localeOf(context).languageCode;
+    final placeholder = _Placeholder(exercise: exercise);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AspectRatio(
+          aspectRatio: 16 / 9,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: media == null
+                ? placeholder
+                : ColoredBox(
+                    color: AppColors.surfaceElevated,
+                    child: Image.asset(
+                      '$directory$media',
+                      key: const Key('exercise-clip'),
+                      fit: BoxFit.contain,
+                      gaplessPlayback: true,
+                      semanticLabel: AppL10n.of(context)
+                          .clipOf(exercise.name.of(lang)),
+                      errorBuilder: (_, _, _) => placeholder,
+                    ),
+                  ),
+          ),
+        ),
+        if (media != null && CreditRules.isValidName(exercise.creditName))
+          _CreditRow(
+            name: exercise.creditName!,
+            url: CreditRules.safeProfileUrl(exercise.creditUrl),
+          ),
+      ],
+    );
+  }
+}
+
+class _CreditRow extends ConsumerWidget {
+  const _CreditRow({required this.name, required this.url});
+  final String name;
+  final Uri? url;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final media = exercise.media;
-    final lang = Localizations.localeOf(context).languageCode;
-    final drawn =
-        ref.watch(exerciseLibraryProvider).illustrations[exercise.id] != null;
-    final fallback = drawn
-        ? ColoredBox(
-            key: const Key('exercise-illustration'),
-            color: AppColors.surfaceElevated,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: ExerciseIllustration(
-                exerciseId: exercise.id,
-                semanticLabel: illustrationLabel(
-                  context,
-                  exercise.name.of(lang),
-                ),
-              ),
+    final l = AppL10n.of(context);
+    // The name is isolated so an Arabic name in English text (or the reverse)
+    // cannot reorder the surrounding words.
+    final label = l.clipCredit('\u2068$name\u2069');
+    final link = url;
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.videocam_outlined,
+            size: 18,
+            color: AppColors.textSecondary,
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              label,
+              key: const Key('clip-credit'),
+              style: const TextStyle(color: AppColors.textSecondary),
             ),
-          )
-        : _Placeholder(exercise: exercise);
-    return AspectRatio(
-      aspectRatio: 4 / 3,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: media == null
-            ? fallback
-            : Image.asset(
-                '$directory$media',
-                fit: BoxFit.cover,
-                gaplessPlayback: true,
-                errorBuilder: (_, _, _) => fallback,
-              ),
+          ),
+          if (link != null)
+            TextButton.icon(
+              key: const Key('clip-credit-link'),
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                final ok = await ref
+                    .read(openExternalUrlProvider)(link)
+                    .catchError((Object _) => false);
+                if (!ok) {
+                  messenger.showSnackBar(
+                    SnackBar(content: Text(l.linkOpenFailed)),
+                  );
+                }
+              },
+              icon: const Icon(Icons.open_in_new, size: 18),
+              label: Text(l.openProfile),
+            ),
+        ],
       ),
     );
   }
@@ -71,6 +128,7 @@ class _Placeholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
+      key: const Key('clip-placeholder'),
       color: AppColors.surfaceElevated,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

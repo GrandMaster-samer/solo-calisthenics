@@ -1139,9 +1139,20 @@ class AppL10nEn extends AppL10n {
       'Sending the feedback deletes the clip from the server.';
 
   @override
-  String illustrationOf(String name) {
-    return 'Drawing of $name';
+  String clipOf(String name) {
+    return 'Clip of $name';
   }
+
+  @override
+  String clipCredit(String name) {
+    return 'Clip: $name';
+  }
+
+  @override
+  String get openProfile => 'Profile';
+
+  @override
+  String get linkOpenFailed => 'Could not open the link.';
 
   @override
   String madeBy(String name) {

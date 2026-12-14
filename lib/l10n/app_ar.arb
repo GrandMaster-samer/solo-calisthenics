@@ -323,7 +323,10 @@
   "feedbackWrite": "ملاحظات على الأداء",
   "feedbackSend": "إرسال الملاحظات",
   "feedbackDeletesClip": "إرسال الملاحظات يحذف المقطع من الخادم.",
-  "illustrationOf": "رسم توضيحي لتمرين {name}",
+  "clipOf": "مقطع لتمرين {name}",
+  "clipCredit": "المقطع: {name}",
+  "openProfile": "الملف الشخصي",
+  "linkOpenFailed": "تعذّر فتح الرابط.",
   "madeBy": "من تطوير {name}",
   "versionLabel": "الإصدار {version}"
 }

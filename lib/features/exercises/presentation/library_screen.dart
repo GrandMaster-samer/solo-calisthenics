@@ -9,7 +9,7 @@ import '../../profile/application/profile_controller.dart';
 import '../domain/exercise.dart';
 import '../domain/injury_filter.dart';
 import 'exercise_detail_screen.dart';
-import 'exercise_illustration.dart';
+import 'exercise_thumbnail.dart';
 import 'exercise_media.dart';
 
 /// Exercise library grouped by movement pattern and progression chain.

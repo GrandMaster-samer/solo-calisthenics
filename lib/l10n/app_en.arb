@@ -634,14 +634,24 @@
   "feedbackWrite": "Technique feedback",
   "feedbackSend": "Send feedback",
   "feedbackDeletesClip": "Sending the feedback deletes the clip from the server.",
-  "illustrationOf": "Drawing of {name}",
-  "@illustrationOf": {
+  "clipOf": "Clip of {name}",
+  "@clipOf": {
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
+  "clipCredit": "Clip: {name}",
+  "@clipCredit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "openProfile": "Profile",
+  "linkOpenFailed": "Could not open the link.",
   "madeBy": "Made by {name}",
   "@madeBy": {
     "placeholders": {

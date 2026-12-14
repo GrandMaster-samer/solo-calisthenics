@@ -158,10 +158,9 @@ void main() {
       findsNothing,
     ); // incline is wrists:medium too
     expect(find.text('Try instead: Wall Push-up'), findsOneWidget);
-    // Every exercise has its own drawing; the placeholder is gone.
-    expect(find.byKey(const Key('exercise-illustration')), findsOneWidget);
-    expect(find.textContaining('PLACEHOLDER'), findsNothing);
-    expect(find.bySemanticsLabel('Drawing of Push-up'), findsOneWidget);
+    // No clip bundled yet: a labeled placeholder, never a broken image.
+    expect(find.byKey(const Key('clip-placeholder')), findsOneWidget);
+    expect(find.textContaining('PLACEHOLDER'), findsOneWidget);
   });
 
   testWidgets(

@@ -33,6 +33,10 @@ class Exercise {
     this.regressionId,
     this.progressionId,
     this.media,
+    this.poster,
+    this.mediaVersion = 0,
+    this.creditName,
+    this.creditUrl,
   });
 
   final String id;
@@ -56,8 +60,23 @@ class Exercise {
   final String? regressionId;
   final String? progressionId;
 
-  /// File name inside assets/media/exercises/, or null to show the placeholder.
+  /// Looping clip (animated WebP) inside assets/media/exercises/, or null to show
+  /// the placeholder.
   final String? media;
+
+  /// Still image of the clip inside assets/media/posters/, used in lists.
+  final String? poster;
+
+  /// Bumped each time the bundled clip changes; a downloaded clip with a higher
+  /// version replaces it (stage 2).
+  final int mediaVersion;
+
+  /// Who appears in the clip, shown as the credit. Plain text, never markup.
+  final String? creditName;
+
+  /// Link to that person's public profile (https, known platforms only; see
+  /// [CreditRules]).
+  final String? creditUrl;
 
   bool get isHold => type == ExerciseType.hold;
   StressLevel stressOn(Joint joint) => jointStress[joint] ?? StressLevel.none;
@@ -94,6 +113,10 @@ class Exercise {
       regressionId: j['regression'] as String?,
       progressionId: j['progression'] as String?,
       media: j['media'] as String?,
+      poster: j['poster'] as String?,
+      mediaVersion: (j['mediaVersion'] as num?)?.toInt() ?? 0,
+      creditName: j['creditName'] as String?,
+      creditUrl: j['creditUrl'] as String?,
     );
   }
 }
