@@ -65,8 +65,12 @@ The base install must stay under 40 MB (the Android release build is about
 29 MB without clips). So only about 30 clips are bundled, about 180 KB each,
 about 5.5 MB in total. The tests fail if a bundled clip is over 260 KB or all
 bundled clips and posters together exceed 6 MB, and the GitHub build fails if an
-APK reaches 40 MB. The remaining clips will be downloaded by the app (stage 2),
-into app storage rather than the install.
+APK reaches 40 MB. The remaining clips are downloaded by the app into its own
+storage, not the install: prepare them with `--out-dir` and publish them with
+`tool/build_manifest.py` (see `supabase/README.md`).
+
+Which clip is shown: a downloaded clip if its version is higher than the bundled
+one, otherwise the bundled clip, otherwise the placeholder. All three work offline.
 
 Suggested clips to bundle (the first steps people see):
 

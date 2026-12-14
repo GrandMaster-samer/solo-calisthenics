@@ -2070,6 +2070,84 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Version {version}'**
   String versionLabel(String version);
+
+  /// No description provided for @clipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise clips'**
+  String get clipsTitle;
+
+  /// No description provided for @clipsDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download new clips'**
+  String get clipsDownload;
+
+  /// No description provided for @clipsDownloadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks for new or better clips about once a day when online. Clips already on this phone work offline.'**
+  String get clipsDownloadHint;
+
+  /// No description provided for @clipsCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get clipsCheckNow;
+
+  /// No description provided for @clipsChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get clipsChecking;
+
+  /// No description provided for @clipsCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check. Your clips still work offline.'**
+  String get clipsCheckFailed;
+
+  /// No description provided for @clipsUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Clips updated} =1{1 new clip downloaded} other{{count} new clips downloaded}}'**
+  String clipsUpdated(num count);
+
+  /// No description provided for @clipsLastChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked {date}'**
+  String clipsLastChecked(String date);
+
+  /// No description provided for @clipsNeverChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get clipsNeverChecked;
+
+  /// No description provided for @clipsStored.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No downloaded clips} =1{1 downloaded clip} other{{count} downloaded clips}}'**
+  String clipsStored(num count);
+
+  /// No description provided for @clipsStoredSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{mb} MB on this phone'**
+  String clipsStoredSize(String mb);
+
+  /// No description provided for @clipsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete downloaded clips'**
+  String get clipsDelete;
+
+  /// No description provided for @clipsDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app goes back to the clips it came with. New clips can be downloaded again later.'**
+  String get clipsDeleteBody;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

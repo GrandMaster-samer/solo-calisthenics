@@ -15,7 +15,10 @@ import 'package:solo_calisthenics/features/cloud/application/cloud_providers.dar
 import 'package:solo_calisthenics/features/cloud/data/clip_source.dart';
 import 'package:solo_calisthenics/features/cloud/domain/cloud_backend.dart';
 import 'package:solo_calisthenics/features/cloud/presentation/coach_screens.dart';
+import 'package:http/http.dart' as http;
 import 'package:solo_calisthenics/features/exercises/data/exercise_repository.dart';
+import 'package:solo_calisthenics/features/exercises/media/clip_cache.dart';
+import 'package:solo_calisthenics/features/exercises/media/media_providers.dart';
 import 'package:solo_calisthenics/features/exercises/presentation/exercise_media.dart';
 import 'package:solo_calisthenics/features/exercises/domain/exercise.dart';
 import 'package:solo_calisthenics/features/profile/application/profile_controller.dart';
@@ -185,6 +188,12 @@ class TestEnv {
   final ExerciseLibrary library;
   final volume = FakeVolumeButtons();
 
+  /// Optional clip downloads (off unless a test sets a manifest URL and cache).
+  Uri? clipManifestUrl;
+  ClipCache? clipCache;
+  ClipIndex clipIndex = ClipIndex.empty;
+  http.Client? httpClient;
+
   /// Links the app tried to open.
   final openedUrls = <Uri>[];
 
@@ -204,6 +213,10 @@ class TestEnv {
     notificationServiceProvider.overrideWithValue(notifications),
     clockProvider.overrideWithValue(clock.call),
     volumeButtonsProvider.overrideWithValue(volume),
+    clipManifestUrlProvider.overrideWithValue(clipManifestUrl),
+    clipCacheProvider.overrideWithValue(clipCache),
+    initialClipIndexProvider.overrideWithValue(clipIndex),
+    if (httpClient != null) httpClientProvider.overrideWithValue(httpClient!),
     openExternalUrlProvider.overrideWithValue((uri) async {
       openedUrls.add(uri);
       return true;

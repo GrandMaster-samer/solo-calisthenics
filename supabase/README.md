@@ -30,6 +30,46 @@ Supabase project. Everything here fits the Supabase free tier.
 
    Sign out and in again; the Coach inbox appears.
 
+## Publishing exercise clips (no app update needed)
+
+Apps built with your project check
+`https://YOUR-PROJECT.supabase.co/storage/v1/object/public/exercise-clips/manifest.json`
+about once a day (Settings > Exercise clips; it can be switched off). They
+download only new or changed clips, check every file's SHA-256, and keep them in
+app storage, so playback never needs internet. A build can also point at another
+host with `--dart-define=CLIP_MANIFEST_URL=https://...`.
+
+One-time: run `supabase/migrations/002_exercise_clips.sql` in the SQL editor
+(public, read-only bucket; 300 KB per file; WebP and JSON only). Rollback:
+`002_exercise_clips_down.sql`.
+
+To publish (until the stage 3 automation exists):
+
+1. Prepare each clip for download instead of bundling:
+
+   ```bash
+   python3 tool/make_clip.py video.mov front_lever --out-dir staging --credit-name "Athlete" --credit-url https://www.instagram.com/athlete
+   ```
+
+2. Build the manifest. Keep the `published` folder between runs; it is how
+   versions keep going up:
+
+   ```bash
+   python3 tool/build_manifest.py staging --publish-dir published
+   ```
+
+3. In the dashboard (Storage > exercise-clips), upload every `.webp` from
+   `published`, then `manifest.json` last, replacing the old one.
+
+To take a clip down (for example, its owner withdraws consent), run
+`python3 tool/build_manifest.py --publish-dir published --remove front_lever`,
+upload the new `manifest.json` and delete the files the script lists. Apps delete
+the clip on their next check.
+
+The dashboard caches public files for up to an hour, so a new `manifest.json`
+can take that long to reach apps. Clip files get a new name for every version,
+so a stale cache never shows an old clip.
+
 ## How data is protected
 
 * **Cloud backup** is the same passphrase-encrypted file as the local export.

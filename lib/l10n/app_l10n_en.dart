@@ -1163,4 +1163,68 @@ class AppL10nEn extends AppL10n {
   String versionLabel(String version) {
     return 'Version $version';
   }
+
+  @override
+  String get clipsTitle => 'Exercise clips';
+
+  @override
+  String get clipsDownload => 'Download new clips';
+
+  @override
+  String get clipsDownloadHint =>
+      'Checks for new or better clips about once a day when online. Clips already on this phone work offline.';
+
+  @override
+  String get clipsCheckNow => 'Check now';
+
+  @override
+  String get clipsChecking => 'Checking…';
+
+  @override
+  String get clipsCheckFailed =>
+      'Could not check. Your clips still work offline.';
+
+  @override
+  String clipsUpdated(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new clips downloaded',
+      one: '1 new clip downloaded',
+      zero: 'Clips updated',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clipsLastChecked(String date) {
+    return 'Last checked $date';
+  }
+
+  @override
+  String get clipsNeverChecked => 'Not checked yet';
+
+  @override
+  String clipsStored(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count downloaded clips',
+      one: '1 downloaded clip',
+      zero: 'No downloaded clips',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clipsStoredSize(String mb) {
+    return '$mb MB on this phone';
+  }
+
+  @override
+  String get clipsDelete => 'Delete downloaded clips';
+
+  @override
+  String get clipsDeleteBody =>
+      'The app goes back to the clips it came with. New clips can be downloaded again later.';
 }

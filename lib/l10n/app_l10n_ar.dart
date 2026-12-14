@@ -1145,4 +1145,66 @@ class AppL10nAr extends AppL10n {
   String versionLabel(String version) {
     return 'الإصدار $version';
   }
+
+  @override
+  String get clipsTitle => 'مقاطع التمارين';
+
+  @override
+  String get clipsDownload => 'تنزيل المقاطع الجديدة';
+
+  @override
+  String get clipsDownloadHint =>
+      'يبحث عن مقاطع جديدة أو أفضل مرة في اليوم تقريباً عند الاتصال بالإنترنت. المقاطع الموجودة على هاتفك تعمل دون إنترنت.';
+
+  @override
+  String get clipsCheckNow => 'تحقق الآن';
+
+  @override
+  String get clipsChecking => 'جارٍ التحقق…';
+
+  @override
+  String get clipsCheckFailed =>
+      'تعذّر التحقق. مقاطعك ما زالت تعمل دون إنترنت.';
+
+  @override
+  String clipsUpdated(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'المقاطع الجديدة التي نُزّلت: $count',
+      zero: 'تم تحديث المقاطع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clipsLastChecked(String date) {
+    return 'آخر تحقق: $date';
+  }
+
+  @override
+  String get clipsNeverChecked => 'لم يتم التحقق بعد';
+
+  @override
+  String clipsStored(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'المقاطع المنزّلة: $count',
+      zero: 'لا توجد مقاطع منزّلة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clipsStoredSize(String mb) {
+    return '$mb ميغابايت على هذا الهاتف';
+  }
+
+  @override
+  String get clipsDelete => 'حذف المقاطع المنزّلة';
+
+  @override
+  String get clipsDeleteBody =>
+      'سيعود التطبيق إلى المقاطع المرفقة به، ويمكن تنزيل المقاطع الجديدة لاحقاً.';
 }

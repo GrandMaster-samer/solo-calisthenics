@@ -184,7 +184,9 @@ The developer name and version shown in Settings > About live in `lib/core/app_i
 * Exercises: edit `assets/data/exercises.json` (or `tool/build_seed.py` and rerun it).
 * Translations: edit `tool/build_arb.py`, run it, then `flutter gen-l10n`.
 * Exercise clips: `tool/make_clip.py` turns a phone video into a bundled clip
-  with an optional credit; see `assets/media/README.md`.
+  with an optional credit; see `assets/media/README.md`. Clips can also be
+  published without an app update (`tool/build_manifest.py`, `supabase/README.md`):
+  the app downloads new ones about once a day and keeps them for offline use.
 
 ## Roadmap
 

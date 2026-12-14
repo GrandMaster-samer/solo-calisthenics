@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
@@ -17,6 +18,8 @@ import 'features/cloud/data/cloud_config.dart';
 import 'features/cloud/data/supabase_backend.dart';
 import 'features/cloud/domain/cloud_backend.dart';
 import 'features/exercises/data/exercise_repository.dart';
+import 'features/exercises/media/clip_cache.dart';
+import 'features/exercises/media/media_providers.dart';
 import 'features/profile/application/profile_controller.dart';
 import 'features/profile/data/profile_repository.dart';
 import 'features/settings/application/settings_controller.dart';
@@ -87,6 +90,17 @@ Future<void> _boot() async {
   }
   final tempDir = await getTemporaryDirectory();
 
+  // Downloaded exercise clips: app storage, outside the install.
+  final clipUrl = clipManifestUrlFromEnvironment(supabaseUrl: cloudConfig?.url);
+  final clipCache = clipUrl == null
+      ? null
+      : ClipCache(
+          Directory(
+            p.join((await getApplicationSupportDirectory()).path, 'clips'),
+          ),
+        );
+  final clipIndex = await clipCache?.load() ?? ClipIndex.empty;
+
   runApp(
     ProviderScope(
       key: UniqueKey(), // a restart builds a completely fresh app
@@ -103,6 +117,9 @@ Future<void> _boot() async {
         ),
         databaseProvider.overrideWithValue(db),
         cloudBackendProvider.overrideWithValue(cloud),
+        clipManifestUrlProvider.overrideWithValue(clipUrl),
+        clipCacheProvider.overrideWithValue(clipCache),
+        initialClipIndexProvider.overrideWithValue(clipIndex),
         cloudTempDirectoryProvider.overrideWithValue(() async => tempDir),
         exerciseLibraryProvider.overrideWithValue(library),
         notificationServiceProvider.overrideWithValue(notifications),

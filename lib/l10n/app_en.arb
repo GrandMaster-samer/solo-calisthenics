@@ -667,5 +667,46 @@
         "type": "String"
       }
     }
-  }
+  },
+  "clipsTitle": "Exercise clips",
+  "clipsDownload": "Download new clips",
+  "clipsDownloadHint": "Checks for new or better clips about once a day when online. Clips already on this phone work offline.",
+  "clipsCheckNow": "Check now",
+  "clipsChecking": "Checking…",
+  "clipsCheckFailed": "Could not check. Your clips still work offline.",
+  "clipsUpdated": "{count, plural, =0{Clips updated} =1{1 new clip downloaded} other{{count} new clips downloaded}}",
+  "@clipsUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clipsLastChecked": "Last checked {date}",
+  "@clipsLastChecked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clipsNeverChecked": "Not checked yet",
+  "clipsStored": "{count, plural, =0{No downloaded clips} =1{1 downloaded clip} other{{count} downloaded clips}}",
+  "@clipsStored": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clipsStoredSize": "{mb} MB on this phone",
+  "@clipsStoredSize": {
+    "placeholders": {
+      "mb": {
+        "type": "String"
+      }
+    }
+  },
+  "clipsDelete": "Delete downloaded clips",
+  "clipsDeleteBody": "The app goes back to the clips it came with. New clips can be downloaded again later."
 }

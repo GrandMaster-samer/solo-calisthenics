@@ -261,6 +261,19 @@ T = {
 "linkOpenFailed": ("Could not open the link.", "تعذّر فتح الرابط."),
 "madeBy": ("Made by {name}", "من تطوير {name}", {"name": S}),
 "versionLabel": ("Version {version}", "الإصدار {version}", {"version": S}),
+"clipsTitle": ("Exercise clips", "مقاطع التمارين"),
+"clipsDownload": ("Download new clips", "تنزيل المقاطع الجديدة"),
+"clipsDownloadHint": ("Checks for new or better clips about once a day when online. Clips already on this phone work offline.", "يبحث عن مقاطع جديدة أو أفضل مرة في اليوم تقريباً عند الاتصال بالإنترنت. المقاطع الموجودة على هاتفك تعمل دون إنترنت."),
+"clipsCheckNow": ("Check now", "تحقق الآن"),
+"clipsChecking": ("Checking…", "جارٍ التحقق…"),
+"clipsCheckFailed": ("Could not check. Your clips still work offline.", "تعذّر التحقق. مقاطعك ما زالت تعمل دون إنترنت."),
+"clipsUpdated": ("{count, plural, =0{Clips updated} =1{1 new clip downloaded} other{{count} new clips downloaded}}", "{count, plural, =0{تم تحديث المقاطع} other{المقاطع الجديدة التي نُزّلت: {count}}}", {"count": "num"}),
+"clipsLastChecked": ("Last checked {date}", "آخر تحقق: {date}", {"date": S}),
+"clipsNeverChecked": ("Not checked yet", "لم يتم التحقق بعد"),
+"clipsStored": ("{count, plural, =0{No downloaded clips} =1{1 downloaded clip} other{{count} downloaded clips}}", "{count, plural, =0{لا توجد مقاطع منزّلة} other{المقاطع المنزّلة: {count}}}", {"count": "num"}),
+"clipsStoredSize": ("{mb} MB on this phone", "{mb} ميغابايت على هذا الهاتف", {"mb": S}),
+"clipsDelete": ("Delete downloaded clips", "حذف المقاطع المنزّلة"),
+"clipsDeleteBody": ("The app goes back to the clips it came with. New clips can be downloaded again later.", "سيعود التطبيق إلى المقاطع المرفقة به، ويمكن تنزيل المقاطع الجديدة لاحقاً."),
 }
 en = {"@@locale": "en"}; ar = {"@@locale": "ar"}
 for k, v in T.items():

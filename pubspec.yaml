@@ -57,6 +57,7 @@ dependencies:
   video_compress: ^3.1.4
   video_player: ^2.14.1
   url_launcher: ^6.3.3
+  http: ^1.7.0
 
 dev_dependencies:
   flutter_test:

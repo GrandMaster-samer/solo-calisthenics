@@ -10,6 +10,10 @@ seconds, fits it to 16:9 and writes:
 then prints the lines to put in assets/data/exercises.json (or, with --write,
 updates that file itself).
 
+With --out-dir DIR the clip is prepared for download instead of bundling:
+  DIR/<id>.webp, DIR/<id>_poster.webp and DIR/<id>.json (credit)
+Then run tool/build_manifest.py to publish it (see supabase/README.md).
+
 Needs ffmpeg and ffprobe on PATH. --stick-figure also needs:
     pip install mediapipe pillow
 and the pose model file (see --pose-model).
@@ -206,7 +210,8 @@ def main():
     ap.add_argument('--duration', type=float, default=MAX_SECONDS, help=f'seconds to keep (max {MAX_SECONDS:g})')
     ap.add_argument('--fit', choices=['auto', 'crop', 'pad'], default='auto',
                     help='how to reach 16:9: crop the edges or add dark bars (auto picks)')
-    ap.add_argument('--size-kb', type=int, default=180, help='size target for the clip (bundled: 180)')
+    ap.add_argument('--size-kb', type=int, help='size target for the clip (default: 180 bundled, 250 with --out-dir)')
+    ap.add_argument('--out-dir', help='prepare a clip for download (published with tool/build_manifest.py)')
     ap.add_argument('--stick-figure', action='store_true', help='replace the person by a stick figure (MediaPipe Pose)')
     ap.add_argument('--pose-model', help='path to pose_landmarker_full.task (for --stick-figure)')
     ap.add_argument('--force', action='store_true', help='keep a stick figure even when tracking was poor')
@@ -230,6 +235,10 @@ def main():
         fail('credit name: 1-40 letters, digits, spaces or . _ \' @ -, no leading/trailing spaces')
     if a.credit_url is not None and (a.credit_name is None or not valid_url(a.credit_url)):
         fail('credit url: needs --credit-name and an https link to instagram, tiktok, youtube, x or facebook')
+    if a.out_dir and a.write:
+        fail('--write is for bundled clips; with --out-dir use tool/build_manifest.py')
+    if a.size_kb is None:
+        a.size_kb = 250 if a.out_dir else 180
     if not (0 < a.duration <= MAX_SECONDS):
         fail(f'--duration must be between 0 and {MAX_SECONDS:g} seconds')
 
@@ -242,10 +251,15 @@ def main():
     duration = min(a.duration, available) if info['duration'] else a.duration
     src_args = ['-ss', f'{a.start:.3f}', '-t', f'{duration:.3f}', '-i', a.video]
 
-    os.makedirs(CLIPS, exist_ok=True)
-    os.makedirs(POSTERS, exist_ok=True)
-    clip = os.path.join(CLIPS, f'{a.exercise_id}.webp')
-    poster = os.path.join(POSTERS, f'{a.exercise_id}.webp')
+    if a.out_dir:
+        os.makedirs(a.out_dir, exist_ok=True)
+        clip = os.path.join(a.out_dir, f'{a.exercise_id}.webp')
+        poster = os.path.join(a.out_dir, f'{a.exercise_id}_poster.webp')
+    else:
+        os.makedirs(CLIPS, exist_ok=True)
+        os.makedirs(POSTERS, exist_ok=True)
+        clip = os.path.join(CLIPS, f'{a.exercise_id}.webp')
+        poster = os.path.join(POSTERS, f'{a.exercise_id}.webp')
     target = a.size_kb * 1024
 
     with tempfile.TemporaryDirectory() as work:
@@ -286,6 +300,13 @@ def main():
         run(['ffmpeg', '-y', '-v', 'error', *mid, '-frames:v', '1', '-vf', pvf, '-map_metadata', '-1',
              '-c:v', 'libwebp', '-q:v', '70', poster])
         print(f'poster: {os.path.getsize(poster) / 1024:.0f} KB')
+
+    if a.out_dir:
+        credit = {'creditName': a.credit_name, 'creditUrl': a.credit_url if a.credit_name else None}
+        with open(os.path.join(a.out_dir, f'{a.exercise_id}.json'), 'w', encoding='utf-8') as f:
+            json.dump(credit, f, ensure_ascii=False)
+        print(f'ready in {a.out_dir}; publish with: python3 tool/build_manifest.py {a.out_dir} --publish-dir PUBLISH_DIR')
+        return
 
     version = int(exercise.get('mediaVersion') or 0) + 1
     fields = {'media': f'{a.exercise_id}.webp', 'poster': f'{a.exercise_id}.webp', 'mediaVersion': version}

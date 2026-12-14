@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_l10n.dart';
 import '../domain/credit.dart';
 import '../domain/exercise.dart';
+import '../media/media_providers.dart';
 
 IconData patternIcon(MovementPattern p) => switch (p) {
   MovementPattern.push => Icons.keyboard_double_arrow_up,
@@ -24,7 +25,7 @@ final openExternalUrlProvider = Provider<Future<bool> Function(Uri)>(
 /// Looping clip of an exercise (animated WebP named in the exercise's `media`
 /// field, see assets/media/README.md) with its credit, or a labeled placeholder
 /// while the exercise has no clip yet.
-class ExerciseMedia extends StatelessWidget {
+class ExerciseMedia extends ConsumerWidget {
   const ExerciseMedia({super.key, required this.exercise});
   final Exercise exercise;
 
@@ -32,10 +33,31 @@ class ExerciseMedia extends StatelessWidget {
   static const posterDirectory = 'assets/media/posters/';
 
   @override
-  Widget build(BuildContext context) {
-    final media = exercise.media;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final media = ref.watch(resolvedMediaProvider(exercise.id));
     final lang = Localizations.localeOf(context).languageCode;
     final placeholder = _Placeholder(exercise: exercise);
+    final label = AppL10n.of(context).clipOf(exercise.name.of(lang));
+    Widget? clip;
+    if (media.clipFile != null) {
+      clip = Image.file(
+        media.clipFile!,
+        key: const Key('exercise-clip-downloaded'),
+        fit: BoxFit.contain,
+        gaplessPlayback: true,
+        semanticLabel: label,
+        errorBuilder: (_, _, _) => placeholder,
+      );
+    } else if (media.clipAsset != null) {
+      clip = Image.asset(
+        media.clipAsset!,
+        key: const Key('exercise-clip'),
+        fit: BoxFit.contain,
+        gaplessPlayback: true,
+        semanticLabel: label,
+        errorBuilder: (_, _, _) => placeholder,
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -43,26 +65,15 @@ class ExerciseMedia extends StatelessWidget {
           aspectRatio: 16 / 9,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(16),
-            child: media == null
+            child: clip == null
                 ? placeholder
-                : ColoredBox(
-                    color: AppColors.surfaceElevated,
-                    child: Image.asset(
-                      '$directory$media',
-                      key: const Key('exercise-clip'),
-                      fit: BoxFit.contain,
-                      gaplessPlayback: true,
-                      semanticLabel: AppL10n.of(context)
-                          .clipOf(exercise.name.of(lang)),
-                      errorBuilder: (_, _, _) => placeholder,
-                    ),
-                  ),
+                : ColoredBox(color: AppColors.surfaceElevated, child: clip),
           ),
         ),
-        if (media != null && CreditRules.isValidName(exercise.creditName))
+        if (clip != null && CreditRules.isValidName(media.creditName))
           _CreditRow(
-            name: exercise.creditName!,
-            url: CreditRules.safeProfileUrl(exercise.creditUrl),
+            name: media.creditName!,
+            url: CreditRules.safeProfileUrl(media.creditUrl),
           ),
       ],
     );

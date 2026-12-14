@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../domain/exercise.dart';
+import '../media/media_providers.dart';
 import 'exercise_media.dart';
 
 /// Small still image of an exercise for lists: the clip's poster frame, or the
@@ -22,7 +23,7 @@ class ExerciseThumbnail extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final exercise = ref.watch(exerciseLibraryProvider).byId(exerciseId);
-    final poster = exercise?.poster;
+    final media = ref.watch(resolvedMediaProvider(exerciseId));
     final icon = Center(
       child: Icon(
         exercise == null ? Icons.fitness_center : patternIcon(exercise.pattern),
@@ -38,14 +39,21 @@ class ExerciseThumbnail extends ConsumerWidget {
         color: AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: poster == null
-          ? icon
-          : Image.asset(
-              '${ExerciseMedia.posterDirectory}$poster',
+      child: media.posterFile != null
+          ? Image.file(
+              media.posterFile!,
               fit: BoxFit.cover,
               excludeFromSemantics: true,
               errorBuilder: (_, _, _) => icon,
-            ),
+            )
+          : media.posterAsset != null
+          ? Image.asset(
+              media.posterAsset!,
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+              errorBuilder: (_, _, _) => icon,
+            )
+          : icon,
     );
   }
 }

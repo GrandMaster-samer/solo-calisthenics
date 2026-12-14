@@ -16,6 +16,7 @@ class AppSettings {
     this.reminderMinutes = 18 * 60,
     this.lockWholeApp = false,
     this.biometricUnlock = false,
+    this.downloadClips = true,
   });
 
   /// null = follow the system language.
@@ -41,6 +42,9 @@ class AppSettings {
   /// Offer fingerprint / face unlock before the PIN.
   final bool biometricUnlock;
 
+  /// Download new exercise clips when online (only in builds with a clip server).
+  final bool downloadClips;
+
   AppSettings copyWith({
     String? Function()? localeCode,
     WeightUnit? weightUnit,
@@ -53,6 +57,7 @@ class AppSettings {
     int? reminderMinutes,
     bool? lockWholeApp,
     bool? biometricUnlock,
+    bool? downloadClips,
   }) => AppSettings(
     localeCode: localeCode != null ? localeCode() : this.localeCode,
     weightUnit: weightUnit ?? this.weightUnit,
@@ -65,6 +70,7 @@ class AppSettings {
     reminderMinutes: reminderMinutes ?? this.reminderMinutes,
     lockWholeApp: lockWholeApp ?? this.lockWholeApp,
     biometricUnlock: biometricUnlock ?? this.biometricUnlock,
+    downloadClips: downloadClips ?? this.downloadClips,
   );
 
   Map<String, String> toMap() => {
@@ -79,6 +85,7 @@ class AppSettings {
     'reminderMinutes': '$reminderMinutes',
     'lockWholeApp': '$lockWholeApp',
     'biometricUnlock': '$biometricUnlock',
+    'downloadClips': '$downloadClips',
   };
 
   /// Tolerant of missing or unknown values so old installs keep working.
@@ -107,6 +114,7 @@ class AppSettings {
           int.tryParse(m['reminderMinutes'] ?? '') ?? d.reminderMinutes,
       lockWholeApp: flag('lockWholeApp', d.lockWholeApp),
       biometricUnlock: flag('biometricUnlock', d.biometricUnlock),
+      downloadClips: flag('downloadClips', d.downloadClips),
     );
   }
 }

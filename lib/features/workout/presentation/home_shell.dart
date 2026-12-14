@@ -6,6 +6,7 @@ import '../../exercises/presentation/library_screen.dart';
 import '../../progress/presentation/progress_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../skills/presentation/skill_tree_screen.dart';
+import '../../exercises/media/media_providers.dart';
 import '../application/active_session_controller.dart';
 import 'active_session_screen.dart';
 import 'train_screen.dart';
@@ -17,13 +18,30 @@ class HomeShell extends ConsumerStatefulWidget {
   ConsumerState<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends ConsumerState<HomeShell> {
+class _HomeShellState extends ConsumerState<HomeShell>
+    with WidgetsBindingObserver {
   int _tab = 0;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _restoreSession();
+    // New exercise clips: checked at most once a day, in the background.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) syncClipsInBackground(ref);
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) syncClipsInBackground(ref);
   }
 
   /// If the app was closed mid-workout, go straight back into it.
