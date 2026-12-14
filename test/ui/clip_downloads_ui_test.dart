@@ -145,7 +145,10 @@ void main() {
       // Let the real file deletion finish, then the UI catch up.
       await waitUntil(
         tester,
-        () => !Directory('${dir.path}/clips').existsSync(),
+        // Files gone and the app updated (the update lands after the delete).
+        () =>
+            !Directory('${dir.path}/clips').existsSync() &&
+            container0.read(clipStateProvider).index.clips.isEmpty,
       );
       await tester.pumpAndSettle();
       await tester.pumpAndSettle();
