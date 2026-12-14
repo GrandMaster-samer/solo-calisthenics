@@ -12,6 +12,18 @@ import 'package:solo_calisthenics/features/workout/presentation/home_shell.dart'
 import '../exercises/clip_delivery_test.dart' show FakeClipServer, manifestUrl;
 import '../helpers.dart';
 
+/// Alternates real time and frames until [done] (real file I/O cannot finish in
+/// the test's fake time). Fails after 15 seconds.
+Future<void> waitUntil(WidgetTester tester, bool Function() done) async {
+  for (var i = 0; i < 300 && !done(); i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+  }
+  expect(done(), isTrue, reason: 'timed out waiting');
+}
+
 void main() {
   late Directory dir;
   setUp(() => dir = Directory.systemTemp.createTempSync('clips_ui'));
@@ -111,11 +123,18 @@ void main() {
       expect(find.text('مقاطع التمارين'), findsOneWidget);
 
       // "Check now" works even with automatic downloads off.
-      // Handlers that touch files run in real time (runAsync).
+      // The check does real file and network work: let it run in real time
+      // until it has finished, however slow the machine.
       await tester.runAsync(() async {
         await tester.tap(find.byKey(const Key('clips-check-now')));
-        await Future<void>.delayed(const Duration(milliseconds: 300));
       });
+      final container0 = ProviderScope.containerOf(
+        tester.element(find.byType(HomeShell)),
+      );
+      await waitUntil(
+        tester,
+        () => !container0.read(clipStateProvider).syncing,
+      );
       await tester.pumpAndSettle();
       expect(server.requests, contains('manifest.json'));
       expect(find.text('المقاطع الجديدة التي نُزّلت: 1'), findsOneWidget);
@@ -124,12 +143,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('clips-delete-confirm')));
       // Let the real file deletion finish, then the UI catch up.
-      for (var i = 0; i < 6; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)),
-        );
-        await tester.pump();
-      }
+      await waitUntil(
+        tester,
+        () => !Directory('${dir.path}/clips').existsSync(),
+      );
+      await tester.pumpAndSettle();
       await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(
         tester.element(find.byType(HomeShell)),

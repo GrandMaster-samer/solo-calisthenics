@@ -40,7 +40,7 @@ jobs:
         if: failure()
         run: |
           [ -f test.log ] || exit 0
-          grep -E "\[E\]|Expected:|Actual:|Some tests failed|Error:" test.log | head -30 | while IFS= read -r line; do echo "::error::${line}"; done
+          grep -E "\[E\]|❌|Expected:|Actual:|Which:|timed out|Some tests failed|Error:" test.log | head -30 | while IFS= read -r line; do echo "::error::${line}"; done
 
   android:
     name: Build Android APK
