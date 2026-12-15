@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import '../../community/domain/community_clip.dart';
+
 /// Limits that keep the optional cloud features inside a free tier.
 abstract final class CloudLimits {
   /// Coach-review clips: at most this long, compressed to 720p before upload.
@@ -18,12 +20,16 @@ class CloudUser {
     required this.id,
     required this.email,
     this.isCoach = false,
+    this.isAdmin = false,
   });
   final String id;
   final String email;
 
   /// Coaches see the review inbox. Granted on the server, never by the app.
   final bool isCoach;
+
+  /// The app owner: reviews community clips. Granted on the server only.
+  final bool isAdmin;
 }
 
 class CloudBackupInfo {
@@ -113,6 +119,88 @@ abstract interface class CloudBackend {
   /// Deletes clips older than [CloudLimits.clipRetentionDays] that this user may
   /// delete (their own; all of them for a coach). Returns how many were removed.
   Future<int> purgeExpiredClips({required DateTime now});
+
+  // ---- Community clips (become an exercise's example clip once approved) ----
+
+  /// Uploads the processed clip and creates the submission. Throws
+  /// [CommunityClipException] with a code the app can explain.
+  Future<CommunitySubmission> submitCommunityClip(CommunityClipUpload upload);
+
+  /// The signed-in user's own submissions, newest first.
+  Future<List<CommunitySubmission>> myCommunityClips();
+
+  /// Takes back one's own submission while it is still waiting for review.
+  Future<void> withdrawCommunityClip(CommunitySubmission submission);
+
+  /// Admin only: submissions waiting for review, oldest first.
+  Future<List<CommunitySubmission>> pendingCommunityClips();
+
+  /// Admin only: short-lived link to watch a submission.
+  Future<Uri> communityClipUrl(CommunitySubmission submission);
+
+  /// Admin only. Rejecting needs a [reason], which the athlete sees.
+  Future<void> reviewCommunityClip(
+    String id, {
+    required bool approve,
+    String? reason,
+  });
+}
+
+/// What the app sends for a community clip; validated before (CommunityClipRules)
+/// and again by the server.
+class CommunityClipUpload {
+  const CommunityClipUpload({
+    required this.file,
+    required this.exerciseId,
+    required this.creditName,
+    required this.durationMs,
+    required this.width,
+    required this.height,
+    required this.ageConfirmed,
+    required this.consentVersion,
+    this.creditUrl,
+    this.note = '',
+  });
+  final File file;
+  final String exerciseId;
+  final String creditName;
+  final String? creditUrl;
+  final String note;
+  final int durationMs;
+  final int width;
+  final int height;
+  final bool ageConfirmed;
+  final String consentVersion;
+}
+
+enum CommunityClipError {
+  notSignedIn,
+
+  /// Too many submissions today, or too many waiting for review.
+  rateLimited,
+
+  /// Refused by the server's checks.
+  invalid,
+  notAllowed,
+
+  /// Network or server trouble; try again later.
+  failed,
+}
+
+class CommunityClipException implements Exception {
+  const CommunityClipException(this.error);
+  final CommunityClipError error;
+
+  static CommunityClipError fromCode(String? code) => switch (code) {
+    'not_signed_in' => CommunityClipError.notSignedIn,
+    'rate_limited' => CommunityClipError.rateLimited,
+    'invalid' => CommunityClipError.invalid,
+    'not_allowed' => CommunityClipError.notAllowed,
+    _ => CommunityClipError.failed,
+  };
+
+  @override
+  String toString() => 'CommunityClipException(${error.name})';
 }
 
 /// What the signed-in user is allowed to use. Coach review is the future paid

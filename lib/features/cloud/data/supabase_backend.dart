@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../community/domain/community_clip.dart';
 import '../domain/cloud_backend.dart';
 import 'cloud_config.dart';
 
@@ -21,6 +22,7 @@ class SupabaseBackend implements CloudBackend {
   static const _backupName = 'backup.solobackup';
 
   bool _isCoach = false;
+  bool _isAdmin = false;
   final _users = StreamController<CloudUser?>.broadcast();
 
   static Future<SupabaseBackend> connect(CloudConfig config) async {
@@ -40,12 +42,18 @@ class SupabaseBackend implements CloudBackend {
   Future<void> _refreshRole() async {
     if (_client.auth.currentUser == null) {
       _isCoach = false;
+      _isAdmin = false;
       return;
     }
     try {
       _isCoach = await _client.rpc('is_coach') == true;
     } on Object {
       _isCoach = false;
+    }
+    try {
+      _isAdmin = await _client.rpc('is_admin') == true;
+    } on Object {
+      _isAdmin = false; // migration 003 not applied yet
     }
   }
 
@@ -60,7 +68,12 @@ class SupabaseBackend implements CloudBackend {
     final u = _client.auth.currentUser;
     return u == null
         ? null
-        : CloudUser(id: u.id, email: u.email ?? '', isCoach: _isCoach);
+        : CloudUser(
+            id: u.id,
+            email: u.email ?? '',
+            isCoach: _isCoach,
+            isAdmin: _isAdmin,
+          );
   }
 
   @override
@@ -262,5 +275,164 @@ class SupabaseBackend implements CloudBackend {
       );
     }
     return paths.length;
+  }
+
+  // ---- Community clips (migration 003) ----
+
+  static const _uploads = 'community-uploads';
+
+  CommunitySubmission _community(Map<String, dynamic> r) => CommunitySubmission(
+    id: r['id'] as String,
+    userId: r['user_id'] as String,
+    exerciseId: r['exercise_id'] as String,
+    creditName: r['credit_name'] as String,
+    creditUrl: r['credit_url'] as String?,
+    note: (r['note'] as String?) ?? '',
+    status: CommunityClipStatus.parse(r['status'] as String?),
+    createdAt: DateTime.parse(r['created_at'] as String).toLocal(),
+    videoPath: r['video_path'] as String?,
+    reviewReason: r['review_reason'] as String?,
+    publishedVersion: r['published_version'] as int?,
+  );
+
+  Future<void> _logFailure(String code) async {
+    try {
+      await _client.rpc(
+        'log_community_upload_failure',
+        params: {'p_code': code},
+      );
+    } on Object {
+      // Logging must never get in the way.
+    }
+  }
+
+  @override
+  Future<CommunitySubmission> submitCommunityClip(CommunityClipUpload u) async {
+    final String uid;
+    try {
+      uid = _uid;
+    } on NotSignedInException {
+      throw const CommunityClipException(CommunityClipError.notSignedIn);
+    }
+    final size = u.file.lengthSync();
+    final path = '$uid/${DateTime.now().toUtc().millisecondsSinceEpoch}.mp4';
+    try {
+      await _client.storage
+          .from(_uploads)
+          .upload(
+            path,
+            u.file,
+            fileOptions: const FileOptions(contentType: 'video/mp4'),
+          );
+    } on StorageException catch (e) {
+      await _logFailure(
+        e.statusCode == '403' ? 'upload_refused' : 'upload_error',
+      );
+      throw CommunityClipException(
+        e.statusCode == '403'
+            ? CommunityClipError.rateLimited
+            : CommunityClipError.failed,
+      );
+    } on Object {
+      await _logFailure('network');
+      throw const CommunityClipException(CommunityClipError.failed);
+    }
+    Map<String, dynamic> result;
+    try {
+      result = Map<String, dynamic>.from(
+        await _client.rpc(
+          'submit_community_clip',
+          params: {
+            'p_exercise_id': u.exerciseId,
+            'p_video_path': path,
+            'p_credit_name': u.creditName,
+            'p_credit_url': u.creditUrl,
+            'p_note': u.note,
+            'p_duration_ms': u.durationMs,
+            'p_width': u.width,
+            'p_height': u.height,
+            'p_size_bytes': size,
+            'p_age_confirmed': u.ageConfirmed,
+            'p_consent_version': u.consentVersion,
+          },
+        ) as Map,
+      );
+    } on Object {
+      result = const {'ok': false, 'code': 'failed'};
+    }
+    if (result['ok'] != true) {
+      await _client.storage
+          .from(_uploads)
+          .remove([path])
+          .catchError((Object _) => <FileObject>[]);
+      throw CommunityClipException(
+        CommunityClipException.fromCode(result['code'] as String?),
+      );
+    }
+    final row = await _client
+        .from('community_clips')
+        .select()
+        .eq('id', result['id'] as String)
+        .single();
+    return _community(row);
+  }
+
+  @override
+  Future<List<CommunitySubmission>> myCommunityClips() async {
+    final rows = await _client
+        .from('community_clips')
+        .select()
+        .eq('user_id', _uid)
+        .order('created_at', ascending: false);
+    return [for (final r in rows) _community(r)];
+  }
+
+  @override
+  Future<void> withdrawCommunityClip(CommunitySubmission s) async {
+    await _client
+        .from('community_clips')
+        .delete()
+        .eq('id', s.id)
+        .eq('status', 'pending');
+    final path = s.videoPath;
+    if (path != null) await _client.storage.from(_uploads).remove([path]);
+  }
+
+  @override
+  Future<List<CommunitySubmission>> pendingCommunityClips() async {
+    final rows = await _client
+        .from('community_clips')
+        .select()
+        .eq('status', 'pending')
+        .order('created_at');
+    return [for (final r in rows) _community(r)];
+  }
+
+  @override
+  Future<Uri> communityClipUrl(CommunitySubmission s) async {
+    final path = s.videoPath;
+    if (path == null) throw StateError('no video');
+    return Uri.parse(
+      await _client.storage.from(_uploads).createSignedUrl(path, 600),
+    );
+  }
+
+  @override
+  Future<void> reviewCommunityClip(
+    String id, {
+    required bool approve,
+    String? reason,
+  }) async {
+    final result = Map<String, dynamic>.from(
+      await _client.rpc(
+        'review_community_clip',
+        params: {'p_id': id, 'p_approve': approve, 'p_reason': reason},
+      ) as Map,
+    );
+    if (result['ok'] != true) {
+      throw CommunityClipException(
+        CommunityClipException.fromCode(result['code'] as String?),
+      );
+    }
   }
 }

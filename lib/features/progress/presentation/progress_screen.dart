@@ -10,6 +10,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_l10n.dart';
 import '../../cloud/application/cloud_providers.dart';
 import '../../cloud/presentation/coach_screens.dart';
+import '../../community/presentation/community_clip_screen.dart';
 import '../../planner/application/planner_controller.dart';
 import '../../workout/application/active_session_controller.dart';
 import '../data/analytics_repository.dart';
@@ -192,6 +193,25 @@ class ProgressScreen extends ConsumerWidget {
                     ),
                   ),
                 if (ref.watch(cloudBackendProvider) != null) ...[
+                  section(l.communityTitle),
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      key: const Key('open-community'),
+                      leading: const Icon(
+                        Icons.volunteer_activism_outlined,
+                        color: AppColors.secondary,
+                      ),
+                      title: Text(l.communityTitle),
+                      subtitle: Text(l.communityEntryHint),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const CommunityClipScreen(),
+                        ),
+                      ),
+                    ),
+                  ),
                   section(l.coachReview),
                   Card(
                     clipBehavior: Clip.antiAlias,

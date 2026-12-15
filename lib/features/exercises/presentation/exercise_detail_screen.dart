@@ -5,6 +5,8 @@ import '../../../core/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/labels.dart';
 import '../../../l10n/app_l10n.dart';
+import '../../cloud/application/cloud_providers.dart';
+import '../../community/presentation/community_clip_screen.dart';
 import '../../profile/application/profile_controller.dart';
 import '../../profile/domain/profile.dart';
 import '../../workout/domain/templates.dart';
@@ -83,6 +85,20 @@ class ExerciseDetailScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           ExerciseMedia(exercise: e),
+          if (ref.watch(cloudBackendProvider) != null && showStart)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const Key('share-clip'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CommunityClipScreen(exerciseId: e.id),
+                  ),
+                ),
+                icon: const Icon(Icons.volunteer_activism_outlined, size: 18),
+                label: Text(l.communityEntry),
+              ),
+            ),
           const SizedBox(height: 16),
           Wrap(
             spacing: 8,

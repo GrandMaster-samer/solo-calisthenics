@@ -61,6 +61,17 @@ flutter run --release
 - [ ] The athlete account sees the feedback as "Reviewed".
 - [ ] In the Supabase dashboard, Storage, `review-videos`: the clip file is gone after feedback.
 
+## Community clips (after migration 003 and the admin setup)
+
+- [ ] On an exercise page, "Share a clip of this exercise" opens the form with the exercise chosen.
+- [ ] Record a 10-second video: the app asks for the 5 seconds to keep; moving the slider changes the preview.
+- [ ] A low-resolution video (or a screenshot renamed .mp4) is refused with a clear message.
+- [ ] Without ticking 18+ and the terms, nothing is sent.
+- [ ] After sending, "Your clips" shows it as waiting; Withdraw removes it.
+- [ ] As admin: Review community clips plays the clip; Reject asks for a reason; the athlete sees it.
+- [ ] Approve, run the "Publish community clips" action, then "Check now" in Settings > Exercise clips: the clip and credit appear on the exercise page.
+- [ ] Arabic: the form, terms and messages read correctly right-to-left.
+
 ## Known limits (not bugs)
 
 - A forgotten PIN or backup passphrase cannot be recovered.

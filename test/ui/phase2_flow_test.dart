@@ -324,7 +324,7 @@ void main() {
     await settle(tester);
     expect(
       tester.widget<Text>(find.byKey(const Key('compare-summary'))).data,
-      '65 days apart · ‎−4.0 kg',
+      '65 days apart · \u200E−4.0 kg',
     );
     await tester.tap(find.byType(BackButton).last);
     await settle(tester);

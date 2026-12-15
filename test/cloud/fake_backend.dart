@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:solo_calisthenics/features/cloud/data/clip_source.dart';
 import 'package:solo_calisthenics/features/cloud/domain/cloud_backend.dart';
+import 'package:solo_calisthenics/features/community/domain/community_clip.dart';
 
 /// In-memory server that follows the [CloudBackend] contract, including the
 /// access rules the real SQL policies enforce.
@@ -197,6 +198,142 @@ class FakeCloudBackend implements CloudBackend {
       removed++;
     }
     return removed;
+  }
+
+  // ---- Community clips: same rules as supabase/migrations/003 ----
+  final community = <CommunitySubmission>[];
+  final communityFiles = <String, List<int>>{};
+  final events = <String>[];
+
+  CommunitySubmission _copyCommunity(
+    CommunitySubmission c, {
+    CommunityClipStatus? status,
+    String? reason,
+    bool dropVideo = false,
+  }) => CommunitySubmission(
+    id: c.id,
+    userId: c.userId,
+    exerciseId: c.exerciseId,
+    creditName: c.creditName,
+    creditUrl: c.creditUrl,
+    note: c.note,
+    status: status ?? c.status,
+    createdAt: c.createdAt,
+    videoPath: dropVideo ? null : c.videoPath,
+    reviewReason: reason ?? c.reviewReason,
+  );
+
+  @override
+  Future<CommunitySubmission> submitCommunityClip(CommunityClipUpload u) async {
+    _maybeFail();
+    final me = _user;
+    if (me == null) {
+      throw const CommunityClipException(CommunityClipError.notSignedIn);
+    }
+    final mine = community.where((c) => c.userId == me.id);
+    final today = mine
+        .where(
+          (c) => clock().difference(c.createdAt) < const Duration(hours: 24),
+        )
+        .length;
+    final waiting = mine
+        .where((c) => c.status == CommunityClipStatus.pending)
+        .length;
+    if (today >= 3 || waiting >= 5) {
+      events.add('refused:rate_limited');
+      throw const CommunityClipException(CommunityClipError.rateLimited);
+    }
+    final valid =
+        CommunityClipRules.checkForm(
+          exerciseId: u.exerciseId,
+          creditName: u.creditName,
+          creditUrl: u.creditUrl ?? '',
+          note: u.note,
+          ageConfirmed: u.ageConfirmed,
+          consentAccepted: u.consentVersion == consentVersion,
+        ).isEmpty &&
+        CommunityClipRules.checkUpload(
+          durationMs: u.durationMs,
+          sizeBytes: u.file.lengthSync(),
+          width: u.width,
+          height: u.height,
+        ).isEmpty;
+    if (!valid) {
+      events.add('refused:invalid');
+      throw const CommunityClipException(CommunityClipError.invalid);
+    }
+    final path =
+        '${me.id}/${clock().millisecondsSinceEpoch}${community.length}.mp4';
+    communityFiles[path] = u.file.readAsBytesSync();
+    final c = CommunitySubmission(
+      id: 'c${_nextId++}',
+      userId: me.id,
+      exerciseId: u.exerciseId,
+      creditName: u.creditName,
+      creditUrl: u.creditUrl,
+      note: u.note,
+      status: CommunityClipStatus.pending,
+      createdAt: clock(),
+      videoPath: path,
+    );
+    community.add(c);
+    events.add('submitted');
+    return c;
+  }
+
+  @override
+  Future<List<CommunitySubmission>> myCommunityClips() async =>
+      community.where((c) => c.userId == _me.id).toList().reversed.toList();
+
+  @override
+  Future<void> withdrawCommunityClip(CommunitySubmission s) async {
+    community.removeWhere(
+      (c) =>
+          c.id == s.id &&
+          c.userId == _me.id &&
+          c.status == CommunityClipStatus.pending,
+    );
+    communityFiles.remove(s.videoPath);
+  }
+
+  @override
+  Future<List<CommunitySubmission>> pendingCommunityClips() async => _me.isAdmin
+      ? community.where((c) => c.status == CommunityClipStatus.pending).toList()
+      : const [];
+
+  @override
+  Future<Uri> communityClipUrl(CommunitySubmission s) async {
+    if (!_me.isAdmin && s.userId != _me.id) throw StateError('forbidden');
+    return Uri.parse(
+      'https://fake.invalid/community/${s.videoPath}?token=short',
+    );
+  }
+
+  @override
+  Future<void> reviewCommunityClip(
+    String id, {
+    required bool approve,
+    String? reason,
+  }) async {
+    _maybeFail();
+    if (!_me.isAdmin) {
+      throw const CommunityClipException(CommunityClipError.notAllowed);
+    }
+    final r = reason?.trim() ?? '';
+    final i = community.indexWhere(
+      (c) => c.id == id && c.status == CommunityClipStatus.pending,
+    );
+    if (i < 0 || (!approve && (r.isEmpty || r.length > 300))) {
+      throw const CommunityClipException(CommunityClipError.invalid);
+    }
+    community[i] = _copyCommunity(
+      community[i],
+      status: approve
+          ? CommunityClipStatus.approved
+          : CommunityClipStatus.rejected,
+      reason: approve ? null : r,
+    );
+    events.add(approve ? 'approved' : 'rejected');
   }
 }
 

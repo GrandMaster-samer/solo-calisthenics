@@ -187,6 +187,9 @@ The developer name and version shown in Settings > About live in `lib/core/app_i
   with an optional credit; see `assets/media/README.md`. Clips can also be
   published without an app update (`tool/build_manifest.py`, `supabase/README.md`):
   the app downloads new ones about once a day and keeps them for offline use.
+* Community clips: signed-in users can send a 5-second clip of themselves; the
+  admin approves it in the app and the "Publish community clips" GitHub Action
+  publishes it with their credit (`supabase/README.md`).
 
 ## Roadmap
 

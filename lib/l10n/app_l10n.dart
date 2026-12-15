@@ -2148,6 +2148,324 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'The app goes back to the clips it came with. New clips can be downloaded again later.'**
   String get clipsDeleteBody;
+
+  /// No description provided for @communityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your clip'**
+  String get communityTitle;
+
+  /// No description provided for @communityEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a clip of this exercise'**
+  String get communityEntry;
+
+  /// No description provided for @communityEntryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If it is approved, it becomes the example clip for this exercise, with your name.'**
+  String get communityEntryHint;
+
+  /// No description provided for @communitySignInNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing a clip needs an account, so we can credit you and tell you the decision.'**
+  String get communitySignInNeeded;
+
+  /// No description provided for @communityIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a short clip of yourself doing an exercise. If it is approved, it becomes that exercise\'s example clip in the app, with your name or handle as the credit.'**
+  String get communityIntro;
+
+  /// No description provided for @communityFilmingTips.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone sideways, side view, whole body in frame, nobody else in the picture. At most 5 seconds are used.'**
+  String get communityFilmingTips;
+
+  /// No description provided for @communityVideoReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Video ready ({seconds} s)'**
+  String communityVideoReady(String seconds);
+
+  /// No description provided for @communityTrimHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your video is {seconds} s long. Choose the 5 seconds to send.'**
+  String communityTrimHint(String seconds);
+
+  /// No description provided for @communityTrimWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Seconds {from} to {to}'**
+  String communityTrimWindow(int from, int to);
+
+  /// No description provided for @communityCreditName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name or handle (shown as the credit)'**
+  String get communityCreditName;
+
+  /// No description provided for @communityCreditNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters, digits, spaces and . _ \' @ -'**
+  String get communityCreditNameHint;
+
+  /// No description provided for @communityCreditUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to your profile'**
+  String get communityCreditUrl;
+
+  /// No description provided for @communityAge.
+  ///
+  /// In en, this message translates to:
+  /// **'I am 18 or older'**
+  String get communityAge;
+
+  /// No description provided for @communityTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm that I am the person in this video, or have their permission, and that I own the video. I give {owner} a free, non-exclusive, worldwide right to show this clip, shortened and edited into a loop, in the Solo Calisthenics app, with my name or handle shown as the credit. I can ask for it to be removed at any time.'**
+  String communityTerms(String owner);
+
+  /// No description provided for @communityConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to these terms'**
+  String get communityConsent;
+
+  /// No description provided for @communitySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for review'**
+  String get communitySend;
+
+  /// No description provided for @clipSentForReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. You will see the decision below.'**
+  String get clipSentForReview;
+
+  /// No description provided for @communityMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your clips'**
+  String get communityMine;
+
+  /// No description provided for @communityMineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Clips you send appear here with their status.'**
+  String get communityMineEmpty;
+
+  /// No description provided for @communityStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for review'**
+  String get communityStatusPending;
+
+  /// No description provided for @communityStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved: it will appear in the app soon'**
+  String get communityStatusApproved;
+
+  /// No description provided for @communityStatusPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Live in the app'**
+  String get communityStatusPublished;
+
+  /// No description provided for @communityStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not used: {reason}'**
+  String communityStatusRejected(String reason);
+
+  /// No description provided for @communityWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get communityWithdraw;
+
+  /// No description provided for @clipChooseVideoFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Record or choose a video first.'**
+  String get clipChooseVideoFirst;
+
+  /// No description provided for @clipProblemNotVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not an MP4 or MOV video.'**
+  String get clipProblemNotVideo;
+
+  /// No description provided for @clipProblemResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'The video must be at least 720p. Film in HD or higher.'**
+  String get clipProblemResolution;
+
+  /// No description provided for @clipProblemTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The video is too short: at least 1 second.'**
+  String get clipProblemTooShort;
+
+  /// No description provided for @clipProblemTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The clip is longer than 5 seconds.'**
+  String get clipProblemTooLong;
+
+  /// No description provided for @clipProblemTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is too large.'**
+  String get clipProblemTooLarge;
+
+  /// No description provided for @clipProblemNoExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the exercise.'**
+  String get clipProblemNoExercise;
+
+  /// No description provided for @clipProblemCreditName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name or handle of up to 40 characters: letters, digits, spaces and . _ \' @ -'**
+  String get clipProblemCreditName;
+
+  /// No description provided for @clipProblemCreditUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'The link must start with https:// and point to Instagram, TikTok, YouTube, X or Facebook.'**
+  String get clipProblemCreditUrl;
+
+  /// No description provided for @clipProblemNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The note is too long or has characters that are not allowed.'**
+  String get clipProblemNote;
+
+  /// No description provided for @clipProblemAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm that you are 18 or older.'**
+  String get clipProblemAge;
+
+  /// No description provided for @clipProblemConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree to the terms to send your clip.'**
+  String get clipProblemConsent;
+
+  /// No description provided for @clipErrorPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open that video.'**
+  String get clipErrorPick;
+
+  /// No description provided for @clipErrorPrepare.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not prepare the clip on this phone.'**
+  String get clipErrorPrepare;
+
+  /// No description provided for @clipErrorSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again, then send the clip.'**
+  String get clipErrorSignIn;
+
+  /// No description provided for @clipErrorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the limit for now: 3 clips a day and 5 waiting for review. Try again later.'**
+  String get clipErrorRateLimited;
+
+  /// No description provided for @clipErrorInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The clip could not be accepted. Check the details and try again.'**
+  String get clipErrorInvalid;
+
+  /// No description provided for @clipErrorNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have access to this.'**
+  String get clipErrorNotAllowed;
+
+  /// No description provided for @clipErrorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send. Check your connection and try again.'**
+  String get clipErrorFailed;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review community clips'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing waiting} =1{1 clip waiting} other{{count} clips waiting}}'**
+  String reviewWaiting(num count);
+
+  /// No description provided for @reviewEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No clips waiting for review.'**
+  String get reviewEmpty;
+
+  /// No description provided for @reviewChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Check: correct exercise and good form, only the athlete in the picture, nothing private in the background, and the name is appropriate.'**
+  String get reviewChecklist;
+
+  /// No description provided for @reviewApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get reviewApprove;
+
+  /// No description provided for @reviewReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get reviewReject;
+
+  /// No description provided for @reviewReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (the athlete sees it)'**
+  String get reviewReason;
+
+  /// No description provided for @reviewApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved. It will be published at the next publishing run.'**
+  String get reviewApproved;
+
+  /// No description provided for @reviewRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected.'**
+  String get reviewRejected;
+
+  /// No description provided for @communityNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for the reviewer'**
+  String get communityNote;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

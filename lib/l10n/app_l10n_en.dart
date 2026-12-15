@@ -1227,4 +1227,199 @@ class AppL10nEn extends AppL10n {
   @override
   String get clipsDeleteBody =>
       'The app goes back to the clips it came with. New clips can be downloaded again later.';
+
+  @override
+  String get communityTitle => 'Share your clip';
+
+  @override
+  String get communityEntry => 'Share a clip of this exercise';
+
+  @override
+  String get communityEntryHint =>
+      'If it is approved, it becomes the example clip for this exercise, with your name.';
+
+  @override
+  String get communitySignInNeeded =>
+      'Sharing a clip needs an account, so we can credit you and tell you the decision.';
+
+  @override
+  String get communityIntro =>
+      'Send a short clip of yourself doing an exercise. If it is approved, it becomes that exercise\'s example clip in the app, with your name or handle as the credit.';
+
+  @override
+  String get communityFilmingTips =>
+      'Phone sideways, side view, whole body in frame, nobody else in the picture. At most 5 seconds are used.';
+
+  @override
+  String communityVideoReady(String seconds) {
+    return 'Video ready ($seconds s)';
+  }
+
+  @override
+  String communityTrimHint(String seconds) {
+    return 'Your video is $seconds s long. Choose the 5 seconds to send.';
+  }
+
+  @override
+  String communityTrimWindow(int from, int to) {
+    return 'Seconds $from to $to';
+  }
+
+  @override
+  String get communityCreditName => 'Your name or handle (shown as the credit)';
+
+  @override
+  String get communityCreditNameHint =>
+      'Letters, digits, spaces and . _ \' @ -';
+
+  @override
+  String get communityCreditUrl => 'Link to your profile';
+
+  @override
+  String get communityAge => 'I am 18 or older';
+
+  @override
+  String communityTerms(String owner) {
+    return 'I confirm that I am the person in this video, or have their permission, and that I own the video. I give $owner a free, non-exclusive, worldwide right to show this clip, shortened and edited into a loop, in the Solo Calisthenics app, with my name or handle shown as the credit. I can ask for it to be removed at any time.';
+  }
+
+  @override
+  String get communityConsent => 'I agree to these terms';
+
+  @override
+  String get communitySend => 'Send for review';
+
+  @override
+  String get clipSentForReview => 'Sent. You will see the decision below.';
+
+  @override
+  String get communityMine => 'Your clips';
+
+  @override
+  String get communityMineEmpty =>
+      'Clips you send appear here with their status.';
+
+  @override
+  String get communityStatusPending => 'Waiting for review';
+
+  @override
+  String get communityStatusApproved =>
+      'Approved: it will appear in the app soon';
+
+  @override
+  String get communityStatusPublished => 'Live in the app';
+
+  @override
+  String communityStatusRejected(String reason) {
+    return 'Not used: $reason';
+  }
+
+  @override
+  String get communityWithdraw => 'Withdraw';
+
+  @override
+  String get clipChooseVideoFirst => 'Record or choose a video first.';
+
+  @override
+  String get clipProblemNotVideo => 'This file is not an MP4 or MOV video.';
+
+  @override
+  String get clipProblemResolution =>
+      'The video must be at least 720p. Film in HD or higher.';
+
+  @override
+  String get clipProblemTooShort =>
+      'The video is too short: at least 1 second.';
+
+  @override
+  String get clipProblemTooLong => 'The clip is longer than 5 seconds.';
+
+  @override
+  String get clipProblemTooLarge => 'The file is too large.';
+
+  @override
+  String get clipProblemNoExercise => 'Choose the exercise.';
+
+  @override
+  String get clipProblemCreditName =>
+      'Enter a name or handle of up to 40 characters: letters, digits, spaces and . _ \' @ -';
+
+  @override
+  String get clipProblemCreditUrl =>
+      'The link must start with https:// and point to Instagram, TikTok, YouTube, X or Facebook.';
+
+  @override
+  String get clipProblemNote =>
+      'The note is too long or has characters that are not allowed.';
+
+  @override
+  String get clipProblemAge => 'Confirm that you are 18 or older.';
+
+  @override
+  String get clipProblemConsent => 'Agree to the terms to send your clip.';
+
+  @override
+  String get clipErrorPick => 'Could not open that video.';
+
+  @override
+  String get clipErrorPrepare => 'Could not prepare the clip on this phone.';
+
+  @override
+  String get clipErrorSignIn => 'Sign in again, then send the clip.';
+
+  @override
+  String get clipErrorRateLimited =>
+      'You have reached the limit for now: 3 clips a day and 5 waiting for review. Try again later.';
+
+  @override
+  String get clipErrorInvalid =>
+      'The clip could not be accepted. Check the details and try again.';
+
+  @override
+  String get clipErrorNotAllowed => 'You do not have access to this.';
+
+  @override
+  String get clipErrorFailed =>
+      'Could not send. Check your connection and try again.';
+
+  @override
+  String get reviewTitle => 'Review community clips';
+
+  @override
+  String reviewWaiting(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clips waiting',
+      one: '1 clip waiting',
+      zero: 'Nothing waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewEmpty => 'No clips waiting for review.';
+
+  @override
+  String get reviewChecklist =>
+      'Check: correct exercise and good form, only the athlete in the picture, nothing private in the background, and the name is appropriate.';
+
+  @override
+  String get reviewApprove => 'Approve';
+
+  @override
+  String get reviewReject => 'Reject';
+
+  @override
+  String get reviewReason => 'Reason (the athlete sees it)';
+
+  @override
+  String get reviewApproved =>
+      'Approved. It will be published at the next publishing run.';
+
+  @override
+  String get reviewRejected => 'Rejected.';
+
+  @override
+  String get communityNote => 'Note for the reviewer';
 }

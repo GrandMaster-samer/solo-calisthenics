@@ -408,7 +408,7 @@ class CompareScreen extends ConsumerWidget {
     final a = before.weightKg, b = after.weightKg;
     String signedWeight(double kg) {
       final v = unit == WeightUnit.kg ? kg : Units.kgToLb(kg);
-      return '‎${v >= 0 ? '+' : '−'}${v.abs().toStringAsFixed(1)} ${unit == WeightUnit.kg ? l.unitKg : l.unitLb}';
+      return '\u200E${v >= 0 ? '+' : '−'}${v.abs().toStringAsFixed(1)} ${unit == WeightUnit.kg ? l.unitKg : l.unitLb}';
     }
 
     Widget side(PhotoInfo p, String label) => Expanded(

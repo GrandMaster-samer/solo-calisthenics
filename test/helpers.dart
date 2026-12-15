@@ -14,6 +14,8 @@ import 'package:solo_calisthenics/core/providers.dart';
 import 'package:solo_calisthenics/features/cloud/application/cloud_providers.dart';
 import 'package:solo_calisthenics/features/cloud/data/clip_source.dart';
 import 'package:solo_calisthenics/features/cloud/domain/cloud_backend.dart';
+import 'package:solo_calisthenics/features/community/application/community_providers.dart';
+import 'package:solo_calisthenics/features/community/data/community_video_source.dart';
 import 'package:solo_calisthenics/features/cloud/presentation/coach_screens.dart';
 import 'package:http/http.dart' as http;
 import 'package:solo_calisthenics/features/exercises/data/exercise_repository.dart';
@@ -199,6 +201,7 @@ class TestEnv {
 
   /// Set before building the app to enable the optional cloud features.
   CloudBackend? cloud;
+  CommunityVideoSource? communityVideoSource;
   ClipSource? clipSource;
   final biometrics = FakeBiometrics();
   late final appLock = AppLock(MemorySecretStore(), biometrics);
@@ -224,6 +227,11 @@ class TestEnv {
     cloudBackendProvider.overrideWithValue(cloud),
     if (clipSource != null) clipSourceProvider.overrideWithValue(clipSource!),
     clipPlayerBuilderProvider.overrideWithValue((url) => Text('PLAYER $url')),
+    if (communityVideoSource != null)
+      communityVideoSourceProvider.overrideWithValue(communityVideoSource!),
+    trimPreviewBuilderProvider.overrideWithValue(
+      (file, start) => Text('PREVIEW from $start'),
+    ),
     appLockProvider.overrideWithValue(appLock),
     photoPickerProvider.overrideWithValue(
       ({required bool camera}) async => tinyPng,

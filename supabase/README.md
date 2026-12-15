@@ -70,6 +70,77 @@ The dashboard caches public files for up to an hour, so a new `manifest.json`
 can take that long to reach apps. Clip files get a new name for every version,
 so a stale cache never shows an old clip.
 
+## Community clips (users send clips, you approve them)
+
+Signed-in users can send a short clip of themselves for an exercise (Progress >
+Share your clip, or "Share a clip of this exercise" on an exercise page). If you
+approve it, it becomes that exercise's example clip, with their credit.
+
+### One-time setup
+
+1. SQL editor: run `supabase/migrations/003_community_clips.sql` (after 002).
+2. Make yourself the admin (sign in once in the app first):
+
+   ```sql
+   insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';
+   ```
+
+   Sign out and in again; "Review community clips" appears on the Share your
+   clip screen.
+3. GitHub > repository Settings > Secrets and variables > Actions: add
+   `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (Supabase > Project Settings >
+   API). The service-role key bypasses every security rule: it lives only in
+   GitHub secrets, never in the app or the repository.
+
+### Day to day
+
+1. In the app, open Review community clips, watch each clip, then Approve, or
+   Reject with a reason (the athlete sees the reason).
+2. On GitHub, Actions > Publish community clips > Run workflow. Tick "dry run"
+   the first time to see what it would do. The job re-checks every approved
+   clip, converts it to the app's WebP format, publishes it with the manifest,
+   marks it published and deletes the original upload. Phones pick it up on
+   their next daily check.
+
+### What the phone and the server check
+
+* On the phone: 18+ confirmed, consent terms accepted (English and Arabic,
+  stored with their version), exercise chosen, MP4/MOV checked by name and file
+  content, 720p or higher, trimmed to 5 seconds in the app, compressed to 720p
+  without sound, at most 20 MB, credit name and link checked by the same rules
+  as bundled credits.
+* On the server (migration 003):
+  * row-level security: users read and withdraw only their own submissions;
+    nobody inserts or updates rows directly, only through
+    `submit_community_clip` and, for admins, `review_community_clip`;
+  * private upload bucket: video/mp4 and video/quicktime only, 20 MB, own
+    folder only, fixed file-name pattern, no overwriting, at most 5 waiting files;
+  * 3 submissions per 24 hours and 5 waiting per user;
+  * database checks on every field (credit name without markup, control or
+    direction-override characters; links https to the five known platforms
+    only; 720p; 1 to 5.5 s; current consent version; age confirmed);
+  * an event log (`community_clip_events`, admin-only) of refused submissions,
+    failed uploads (reported by the app, max 20 a day per user), decisions,
+    publications and publishing failures;
+  * indexes on user, status and exercise.
+* While publishing (`tool/publish_community_clips.py`): the credit is checked
+  again with the app's exact rule, the original is checked with ffprobe (MP4/MOV,
+  H.264/HEVC, at most 5.5 s, at least 720p) and re-encoded, so nothing uploaded
+  is ever served as-is. Originals are only ever readable by their owner and
+  admins (10-minute signed links); published clips are public-read.
+* The app shows server problems as plain, translated messages; no server
+  details reach the screen or the logs.
+
+The migrations are tested on a real PostgreSQL by `supabase/tests/run.sh`
+(also on every push, in the "Database rules and publishing tools" check).
+
+### Rollback
+
+Empty the `community-uploads` bucket, then run
+`supabase/migrations/003_community_clips_down.sql`. Clips already published stay
+published (they live in `exercise-clips`). Apps simply stop offering
+submissions successfully; nothing else in the app depends on it.
+
 ## How data is protected
 
 * **Cloud backup** is the same passphrase-encrypted file as the local export.

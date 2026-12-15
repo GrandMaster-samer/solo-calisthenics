@@ -65,6 +65,33 @@ def run(cmd, **kw):
     return r
 
 
+def probe_info(path):
+    """ffprobe facts about a video; raises ValueError if it is not one."""
+    r = subprocess.run(['ffprobe', '-v', 'error', '-print_format', 'json', '-show_streams', '-show_format', path],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise ValueError('not a video')
+    return _parse_probe(json.loads(r.stdout))
+
+
+def _parse_probe(info):
+    video = [s for s in info.get('streams', []) if s.get('codec_type') == 'video']
+    if not video:
+        raise ValueError('no video stream')
+    v = video[0]
+    w, h = int(v['width']), int(v['height'])
+    rotation = 0
+    for sd in v.get('side_data_list', []):
+        if 'rotation' in sd:
+            rotation = int(float(sd['rotation']))
+    rotation = int(v.get('tags', {}).get('rotate', rotation))
+    if abs(rotation) % 180 == 90:
+        w, h = h, w
+    duration = float(v.get('duration') or info.get('format', {}).get('duration') or 0)
+    fmt = info.get('format', {}).get('format_name', '')
+    return {'width': w, 'height': h, 'duration': duration, 'format': fmt, 'codec': v.get('codec_name')}
+
+
 def probe(path):
     r = subprocess.run(['ffprobe', '-v', 'error', '-print_format', 'json', '-show_streams', '-show_format', path],
                        capture_output=True, text=True)

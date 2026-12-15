@@ -42,6 +42,32 @@ jobs:
           [ -f test.log ] || exit 0
           grep -E "\[E\]|❌|Expected:|Actual:|Which:|timed out|Some tests failed|Error:" test.log | head -30 | while IFS= read -r line; do echo "::error::${line}"; done
 
+  backend:
+    name: Database rules and publishing tools
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Supabase migrations and row-level security tests
+        env:
+          PGHOST: localhost
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: supabase/tests/run.sh
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - name: Clip tools tests
+        run: python3 -m unittest tool/test_publish_community_clips.py -v
+
   android:
     name: Build Android APK
     runs-on: ubuntu-latest
