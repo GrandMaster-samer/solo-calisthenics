@@ -1,0 +1,21 @@
+{
+ "version": 1,
+ "clips": [
+  {
+   "exerciseId": "push_up",
+   "version": 1,
+   "clip": {
+    "url": "push_up_v1.webp",
+    "sha256": "b7a002cbacbdf28da3e8b93f09209a85ac18f0460f6fb1edbbf34e7a8a39cf71",
+    "bytes": 246388
+   },
+   "poster": {
+    "url": "push_up_v1_poster.webp",
+    "sha256": "f61198f4adbf8cae18831b16cbf436fc409a485f264d922de89771ee6b835b32",
+    "bytes": 2036
+   },
+   "creditName": "سامر منذر",
+   "creditUrl": "https://www.instagram.com/samer"
+  }
+ ]
+}

@@ -56,6 +56,8 @@ dependencies:
   supabase_flutter: ^2.18.3
   video_compress: ^3.1.4
   video_player: ^2.14.1
+  url_launcher: ^6.3.3
+  http: ^1.7.0
 
 dev_dependencies:
   flutter_test:
@@ -69,6 +71,8 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.35.3
   build_runner: ^2.17.1
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -85,7 +89,9 @@ flutter:
   generate: true
   assets:
     - assets/data/
+    - assets/branding/
     - assets/media/exercises/
+    - assets/media/posters/
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/IBMPlexSansArabic-OFL.txt
   fonts:
@@ -102,3 +108,26 @@ flutter:
           weight: 600
         - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
           weight: 700
+
+# App icon and launch screen, generated from branding/ (see tool/make_branding.py):
+#   dart run flutter_launcher_icons
+#   dart run flutter_native_splash:create
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: branding/icon.png
+  adaptive_icon_background: "#0E0F12"
+  adaptive_icon_foreground: branding/icon_foreground.png
+  min_sdk_android: 26
+  remove_alpha_ios: true
+
+flutter_native_splash:
+  color: "#0E0F12"
+  image: branding/splash.png
+  android_12:
+    color: "#0E0F12"
+    image: branding/splash_android12.png
+    icon_background_color: "#0E0F12"
+  ios: true
+  android: true
+  web: false

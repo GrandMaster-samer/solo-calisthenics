@@ -1119,4 +1119,280 @@ class AppL10nAr extends AppL10n {
 
   @override
   String get feedbackDeletesClip => 'إرسال الملاحظات يحذف المقطع من الخادم.';
+
+  @override
+  String clipOf(String name) {
+    return 'مقطع لتمرين $name';
+  }
+
+  @override
+  String clipCredit(String name) {
+    return 'المقطع: $name';
+  }
+
+  @override
+  String get openProfile => 'الملف الشخصي';
+
+  @override
+  String get linkOpenFailed => 'تعذّر فتح الرابط.';
+
+  @override
+  String madeBy(String name) {
+    return 'من تطوير $name';
+  }
+
+  @override
+  String versionLabel(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get clipsTitle => 'مقاطع التمارين';
+
+  @override
+  String get clipsDownload => 'تنزيل المقاطع الجديدة';
+
+  @override
+  String get clipsDownloadHint =>
+      'يبحث عن مقاطع جديدة أو أفضل مرة في اليوم تقريباً عند الاتصال بالإنترنت. المقاطع الموجودة على هاتفك تعمل دون إنترنت.';
+
+  @override
+  String get clipsCheckNow => 'تحقق الآن';
+
+  @override
+  String get clipsChecking => 'جارٍ التحقق…';
+
+  @override
+  String get clipsCheckFailed =>
+      'تعذّر التحقق. مقاطعك ما زالت تعمل دون إنترنت.';
+
+  @override
+  String clipsUpdated(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'المقاطع الجديدة التي نُزّلت: $count',
+      zero: 'تم تحديث المقاطع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clipsLastChecked(String date) {
+    return 'آخر تحقق: $date';
+  }
+
+  @override
+  String get clipsNeverChecked => 'لم يتم التحقق بعد';
+
+  @override
+  String clipsStored(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'المقاطع المنزّلة: $count',
+      zero: 'لا توجد مقاطع منزّلة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clipsStoredSize(String mb) {
+    return '$mb ميغابايت على هذا الهاتف';
+  }
+
+  @override
+  String get clipsDelete => 'حذف المقاطع المنزّلة';
+
+  @override
+  String get clipsDeleteBody =>
+      'سيعود التطبيق إلى المقاطع المرفقة به، ويمكن تنزيل المقاطع الجديدة لاحقاً.';
+
+  @override
+  String get communityTitle => 'شارك مقطعك';
+
+  @override
+  String get communityEntry => 'شارك مقطعاً لهذا التمرين';
+
+  @override
+  String get communityEntryHint =>
+      'إذا تمت الموافقة عليه، يصبح المقطع النموذجي لهذا التمرين مع اسمك.';
+
+  @override
+  String get communitySignInNeeded =>
+      'تحتاج مشاركة المقطع إلى حساب لنذكر اسمك ونبلغك بالقرار.';
+
+  @override
+  String get communityIntro =>
+      'أرسل مقطعاً قصيراً لك وأنت تؤدي تمريناً. إذا تمت الموافقة عليه، يصبح المقطع النموذجي لهذا التمرين في التطبيق مع اسمك أو معرّفك.';
+
+  @override
+  String get communityFilmingTips =>
+      'الهاتف بالعرض، تصوير جانبي، الجسم كاملاً في الإطار، ولا أحد غيرك في الصورة. يُستخدم 5 ثوانٍ كحد أقصى.';
+
+  @override
+  String communityVideoReady(String seconds) {
+    return 'الفيديو جاهز ($seconds ث)';
+  }
+
+  @override
+  String communityTrimHint(String seconds) {
+    return 'طول الفيديو $seconds ث. اختر الثواني الخمس التي تريد إرسالها.';
+  }
+
+  @override
+  String communityTrimWindow(int from, int to) {
+    return 'من الثانية $from إلى $to';
+  }
+
+  @override
+  String get communityCreditName => 'اسمك أو معرّفك (يظهر كاعتماد)';
+
+  @override
+  String get communityCreditNameHint => 'أحرف وأرقام ومسافات و . _ \' @ -';
+
+  @override
+  String get communityCreditUrl => 'رابط ملفك الشخصي';
+
+  @override
+  String get communityAge => 'عمري 18 عاماً أو أكثر';
+
+  @override
+  String communityTerms(String owner) {
+    return 'أؤكد أنني الشخص الظاهر في هذا الفيديو أو أن لدي إذنه، وأنني أملك الفيديو. أمنح $owner حقاً مجانياً وغير حصري وعالمياً لعرض هذا المقطع، بعد اختصاره وتحريره ليعمل بشكل متكرر، في تطبيق سولو كاليسثنكس، مع إظهار اسمي أو معرّفي كاعتماد. ويمكنني طلب إزالته في أي وقت.';
+  }
+
+  @override
+  String get communityConsent => 'أوافق على هذه الشروط';
+
+  @override
+  String get communitySend => 'إرسال للمراجعة';
+
+  @override
+  String get clipSentForReview => 'تم الإرسال. سترى القرار في الأسفل.';
+
+  @override
+  String get communityMine => 'مقاطعك';
+
+  @override
+  String get communityMineEmpty => 'تظهر هنا المقاطع التي ترسلها مع حالتها.';
+
+  @override
+  String get communityStatusPending => 'بانتظار المراجعة';
+
+  @override
+  String get communityStatusApproved => 'تمت الموافقة: سيظهر في التطبيق قريباً';
+
+  @override
+  String get communityStatusPublished => 'معروض في التطبيق';
+
+  @override
+  String communityStatusRejected(String reason) {
+    return 'لم يُستخدم: $reason';
+  }
+
+  @override
+  String get communityWithdraw => 'سحب';
+
+  @override
+  String get clipChooseVideoFirst => 'سجّل فيديو أو اختره أولاً.';
+
+  @override
+  String get clipProblemNotVideo => 'هذا الملف ليس فيديو بصيغة MP4 أو MOV.';
+
+  @override
+  String get clipProblemResolution =>
+      'يجب أن تكون دقة الفيديو 720p على الأقل. صوّر بدقة HD أو أعلى.';
+
+  @override
+  String get clipProblemTooShort => 'الفيديو قصير جداً: ثانية واحدة على الأقل.';
+
+  @override
+  String get clipProblemTooLong => 'المقطع أطول من 5 ثوانٍ.';
+
+  @override
+  String get clipProblemTooLarge => 'الملف كبير جداً.';
+
+  @override
+  String get clipProblemNoExercise => 'اختر التمرين.';
+
+  @override
+  String get clipProblemCreditName =>
+      'أدخل اسماً أو معرّفاً حتى 40 حرفاً: أحرف وأرقام ومسافات و . _ \' @ -';
+
+  @override
+  String get clipProblemCreditUrl =>
+      'يجب أن يبدأ الرابط بـ https:// وأن يشير إلى إنستغرام أو تيك توك أو يوتيوب أو X أو فيسبوك.';
+
+  @override
+  String get clipProblemNote =>
+      'الملاحظة طويلة جداً أو تحتوي على رموز غير مسموحة.';
+
+  @override
+  String get clipProblemAge => 'أكّد أن عمرك 18 عاماً أو أكثر.';
+
+  @override
+  String get clipProblemConsent => 'وافق على الشروط لإرسال مقطعك.';
+
+  @override
+  String get clipErrorPick => 'تعذّر فتح هذا الفيديو.';
+
+  @override
+  String get clipErrorPrepare => 'تعذّر تجهيز المقطع على هذا الهاتف.';
+
+  @override
+  String get clipErrorSignIn => 'سجّل الدخول مجدداً ثم أرسل المقطع.';
+
+  @override
+  String get clipErrorRateLimited =>
+      'وصلت إلى الحد المسموح حالياً: 3 مقاطع في اليوم و5 بانتظار المراجعة. حاول لاحقاً.';
+
+  @override
+  String get clipErrorInvalid =>
+      'تعذّر قبول المقطع. تحقق من التفاصيل وحاول مجدداً.';
+
+  @override
+  String get clipErrorNotAllowed => 'ليست لديك صلاحية لهذا.';
+
+  @override
+  String get clipErrorFailed => 'تعذّر الإرسال. تحقق من الاتصال وحاول مجدداً.';
+
+  @override
+  String get reviewTitle => 'مراجعة مقاطع المجتمع';
+
+  @override
+  String reviewWaiting(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'مقاطع بالانتظار: $count',
+      zero: 'لا شيء بالانتظار',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewEmpty => 'لا توجد مقاطع بانتظار المراجعة.';
+
+  @override
+  String get reviewChecklist =>
+      'تحقق: التمرين صحيح والأداء جيد، الرياضي وحده في الصورة، لا شيء خاص في الخلفية، والاسم لائق.';
+
+  @override
+  String get reviewApprove => 'موافقة';
+
+  @override
+  String get reviewReject => 'رفض';
+
+  @override
+  String get reviewReason => 'السبب (يراه الرياضي)';
+
+  @override
+  String get reviewApproved => 'تمت الموافقة. سيُنشر في عملية النشر القادمة.';
+
+  @override
+  String get reviewRejected => 'تم الرفض.';
+
+  @override
+  String get communityNote => 'ملاحظة للمراجع';
 }

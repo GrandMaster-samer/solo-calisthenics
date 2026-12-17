@@ -1,26 +1,30 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/app_info.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/units.dart';
 import '../../../l10n/app_l10n.dart';
 import '../../backup/presentation/backup_actions.dart';
 import '../../cloud/presentation/cloud_account_section.dart';
+import '../../exercises/presentation/clip_downloads_section.dart';
 import '../../onboarding/presentation/onboarding_screen.dart';
 import '../../security/presentation/lock_gate.dart';
 import '../application/settings_controller.dart';
 import '../data/settings_repository.dart';
 
-final _biometricsAvailableProvider =
-    FutureProvider<bool>((ref) => ref.watch(appLockProvider).biometrics.isAvailable());
+final _biometricsAvailableProvider = FutureProvider<bool>(
+  (ref) => ref.watch(appLockProvider).biometrics.isAvailable(),
+);
 
 /// Asks for the current PIN on a full-screen route. Returns true when accepted.
 Future<bool> _confirmPin(BuildContext context) async {
   final ok = await Navigator.of(context).push<bool>(
     MaterialPageRoute(
       fullscreenDialog: true,
-      builder: (context) => PinEntryScreen(onUnlocked: () => Navigator.of(context).pop(true)),
+      builder: (context) =>
+          PinEntryScreen(onUnlocked: () => Navigator.of(context).pop(true)),
     ),
   );
   return ok ?? false;
@@ -179,10 +183,12 @@ class SettingsScreen extends ConsumerWidget {
             leading: const Icon(Icons.schedule),
             title: Text(l.reminderTime),
             trailing: Text(
-              westernDigits(TimeOfDay(
-                hour: s.reminderMinutes ~/ 60,
-                minute: s.reminderMinutes % 60,
-              ).format(context)),
+              westernDigits(
+                TimeOfDay(
+                  hour: s.reminderMinutes ~/ 60,
+                  minute: s.reminderMinutes % 60,
+                ).format(context),
+              ),
               style: const TextStyle(fontSize: 16),
             ),
             onTap: () async {
@@ -211,7 +217,9 @@ class SettingsScreen extends ConsumerWidget {
               // Changing an existing PIN requires entering it first.
               if (hasPin && !await _confirmPin(context)) return;
               if (!context.mounted) return;
-              await Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => const PinSetupScreen()));
+              await Navigator.of(context).push(
+                MaterialPageRoute<bool>(builder: (_) => const PinSetupScreen()),
+              );
             },
           ),
           if (hasPin) ...[
@@ -222,7 +230,10 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () async {
                 if (!await _confirmPin(context)) return;
                 await ref.read(appLockProvider).clearPin();
-                await controller.change((c) => c.copyWith(lockWholeApp: false, biometricUnlock: false));
+                await controller.change(
+                  (c) =>
+                      c.copyWith(lockWholeApp: false, biometricUnlock: false),
+                );
                 ref.invalidate(hasPinProvider);
               },
             ),
@@ -231,13 +242,15 @@ class SettingsScreen extends ConsumerWidget {
               title: Text(l.lockWholeApp),
               subtitle: Text(l.lockWholeAppHint),
               value: s.lockWholeApp,
-              onChanged: (v) => controller.change((c) => c.copyWith(lockWholeApp: v)),
+              onChanged: (v) =>
+                  controller.change((c) => c.copyWith(lockWholeApp: v)),
             ),
             if (ref.watch(_biometricsAvailableProvider).value ?? false)
               SwitchListTile(
                 title: Text(l.useBiometrics),
                 value: s.biometricUnlock,
-                onChanged: (v) => controller.change((c) => c.copyWith(biometricUnlock: v)),
+                onChanged: (v) =>
+                    controller.change((c) => c.copyWith(biometricUnlock: v)),
               ),
           ],
           header(l.backupTitle),
@@ -255,8 +268,27 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: Text(l.backupImportHint),
             onTap: () => importBackup(context, ref),
           ),
+          const ClipDownloadsSection(),
           const CloudAccountSection(),
           header(l.settingsAbout),
+          ListTile(
+            key: const Key('about-app'),
+            leading: Image.asset(
+              AppInfo.logoMark,
+              width: 40,
+              height: 40,
+              excludeFromSemantics: true,
+              errorBuilder: (_, _, _) => const SizedBox(width: 40),
+            ),
+            title: Text(
+              l.appName,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            subtitle: Text(
+              '${l.versionLabel(AppInfo.version)}\n${l.madeBy(AppInfo.developer)}',
+            ),
+            isThreeLine: true,
+          ),
           ListTile(
             leading: const Icon(Icons.health_and_safety_outlined),
             title: Text(l.disclaimerTitle),
@@ -282,8 +314,17 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.description_outlined),
             title: Text(l.licenses),
-            onTap: () =>
-                showLicensePage(context: context, applicationName: l.appName),
+            onTap: () => showLicensePage(
+              context: context,
+              applicationName: l.appName,
+              applicationVersion: AppInfo.version,
+              applicationLegalese:
+                  '© ${AppInfo.copyrightYear} ${AppInfo.developer}',
+              applicationIcon: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Image.asset(AppInfo.logoMark, width: 64, height: 64),
+              ),
+            ),
           ),
         ],
       ),

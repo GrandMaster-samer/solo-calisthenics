@@ -145,5 +145,15 @@ for cid, pattern, en, ar, body in CHAINS:
             "mistakes": {"en": men.split(";"), "ar": mar.split(";")},
         })
 p = os.path.join(os.path.dirname(__file__), "..", "assets", "data", "exercises.json")
-json.dump(out, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+# Keep clip fields added by tool/make_clip.py when regenerating.
+MEDIA_KEYS = ("media", "poster", "mediaVersion", "creditName", "creditUrl")
+if os.path.exists(p):
+    old = {e["id"]: e for e in json.load(open(p, encoding="utf-8"))["exercises"]}
+    for e in out["exercises"]:
+        for k in MEDIA_KEYS:
+            if old.get(e["id"], {}).get(k) is not None:
+                e[k] = old[e["id"]][k]
+with open(p, "w", encoding="utf-8") as f:
+    json.dump(out, f, ensure_ascii=False, indent=1)
+    f.write("\n")
 print(len(out["exercises"]), "exercises,", len(out["chains"]), "chains")

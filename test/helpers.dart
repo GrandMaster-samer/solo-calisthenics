@@ -14,8 +14,14 @@ import 'package:solo_calisthenics/core/providers.dart';
 import 'package:solo_calisthenics/features/cloud/application/cloud_providers.dart';
 import 'package:solo_calisthenics/features/cloud/data/clip_source.dart';
 import 'package:solo_calisthenics/features/cloud/domain/cloud_backend.dart';
+import 'package:solo_calisthenics/features/community/application/community_providers.dart';
+import 'package:solo_calisthenics/features/community/data/community_video_source.dart';
 import 'package:solo_calisthenics/features/cloud/presentation/coach_screens.dart';
+import 'package:http/http.dart' as http;
 import 'package:solo_calisthenics/features/exercises/data/exercise_repository.dart';
+import 'package:solo_calisthenics/features/exercises/media/clip_cache.dart';
+import 'package:solo_calisthenics/features/exercises/media/media_providers.dart';
+import 'package:solo_calisthenics/features/exercises/presentation/exercise_media.dart';
 import 'package:solo_calisthenics/features/exercises/domain/exercise.dart';
 import 'package:solo_calisthenics/features/profile/application/profile_controller.dart';
 import 'package:solo_calisthenics/features/profile/domain/profile.dart';
@@ -99,10 +105,70 @@ class FakeBiometrics implements Biometrics {
 
 /// A valid 1x1 PNG, standing in for a camera photo.
 final tinyPng = Uint8List.fromList(const [
-  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, //
-  0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4,
-  0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
-  0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x48,
+  0x44,
+  0x52, //
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x08,
+  0x06,
+  0x00,
+  0x00,
+  0x00,
+  0x1F,
+  0x15,
+  0xC4,
+  0x89,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x44,
+  0x41,
+  0x54,
+  0x78,
+  0x9C,
+  0x63,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x05,
+  0x00,
+  0x01,
+  0x0D,
+  0x0A,
+  0x2D,
+  0xB4,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x49,
+  0x45,
+  0x4E,
+  0x44,
+  0xAE,
   0x42, 0x60, 0x82,
 ]);
 
@@ -114,17 +180,28 @@ const testProfile = UserProfile(
 );
 
 class TestEnv {
-  TestEnv({AppDatabase? db, FakeClock? clock})
+  TestEnv({AppDatabase? db, FakeClock? clock, ExerciseLibrary? library})
     : db = db ?? memoryDb(),
-      clock = clock ?? FakeClock();
+      clock = clock ?? FakeClock(),
+      library = library ?? loadLibrary();
   final AppDatabase db;
   final FakeClock clock;
   final notifications = NoopNotificationService();
-  final library = loadLibrary();
+  final ExerciseLibrary library;
   final volume = FakeVolumeButtons();
+
+  /// Optional clip downloads (off unless a test sets a manifest URL and cache).
+  Uri? clipManifestUrl;
+  ClipCache? clipCache;
+  ClipIndex clipIndex = ClipIndex.empty;
+  http.Client? httpClient;
+
+  /// Links the app tried to open.
+  final openedUrls = <Uri>[];
 
   /// Set before building the app to enable the optional cloud features.
   CloudBackend? cloud;
+  CommunityVideoSource? communityVideoSource;
   ClipSource? clipSource;
   final biometrics = FakeBiometrics();
   late final appLock = AppLock(MemorySecretStore(), biometrics);
@@ -139,11 +216,26 @@ class TestEnv {
     notificationServiceProvider.overrideWithValue(notifications),
     clockProvider.overrideWithValue(clock.call),
     volumeButtonsProvider.overrideWithValue(volume),
+    clipManifestUrlProvider.overrideWithValue(clipManifestUrl),
+    clipCacheProvider.overrideWithValue(clipCache),
+    initialClipIndexProvider.overrideWithValue(clipIndex),
+    if (httpClient != null) httpClientProvider.overrideWithValue(httpClient!),
+    openExternalUrlProvider.overrideWithValue((uri) async {
+      openedUrls.add(uri);
+      return true;
+    }),
     cloudBackendProvider.overrideWithValue(cloud),
     if (clipSource != null) clipSourceProvider.overrideWithValue(clipSource!),
     clipPlayerBuilderProvider.overrideWithValue((url) => Text('PLAYER $url')),
+    if (communityVideoSource != null)
+      communityVideoSourceProvider.overrideWithValue(communityVideoSource!),
+    trimPreviewBuilderProvider.overrideWithValue(
+      (file, start) => Text('PREVIEW from $start'),
+    ),
     appLockProvider.overrideWithValue(appLock),
-    photoPickerProvider.overrideWithValue(({required bool camera}) async => tinyPng),
+    photoPickerProvider.overrideWithValue(
+      ({required bool camera}) async => tinyPng,
+    ),
     initialSettingsProvider.overrideWithValue(settings),
     initialProfileProvider.overrideWithValue(
       ProfileState(profile: profile, injuries: injuries),

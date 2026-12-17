@@ -39,6 +39,13 @@ It has full **English and Arabic (RTL)** support, no account, no server and no a
 - Mobile security basics: key storage, at-rest encryption, PIN hashing (PBKDF2) and safe backup/restore.
 - Building a fully bilingual RTL interface with Flutter localization.
 
+## Builds
+
+Every push runs `.github/workflows/ci.yml` on GitHub Actions: analyzer, all tests,
+a release Android build (APKs downloadable from the run page as the
+`solo-calisthenics-apk` artifact) and an unsigned iOS build. See
+`docs/DEVICE_CHECKLIST.md` for installing the APK and what to test on a phone.
+
 ## Run
 
 ```bash
@@ -154,11 +161,35 @@ tool/                       authoring helpers and screenshot renderer
 * **Backup**: a complete SQLCipher database re-encrypted with the user's passphrase
   (`sqlcipher_export`). Restore stages and validates the file before replacing anything.
 
+## Logo and app icon
+
+The logo source is `branding/source_logo.jpg`. `python3 tool/make_branding.py`
+builds the in-app logos (`assets/branding/`) and the icon and launch-screen images
+(`branding/`). Then regenerate the platform files:
+
+```bash
+dart run flutter_launcher_icons
+```
+
+```bash
+dart run flutter_native_splash:create
+```
+
+`flutter_launcher_icons` also edits `ios/Runner.xcodeproj/project.pbxproj`
+(`ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS`); revert that hunk.
+The developer name and version shown in Settings > About live in `lib/core/app_info.dart`.
+
 ## Adding content
 
 * Exercises: edit `assets/data/exercises.json` (or `tool/build_seed.py` and rerun it).
 * Translations: edit `tool/build_arb.py`, run it, then `flutter gen-l10n`.
-* Clips: see `assets/media/README.md`.
+* Exercise clips: `tool/make_clip.py` turns a phone video into a bundled clip
+  with an optional credit; see `assets/media/README.md`. Clips can also be
+  published without an app update (`tool/build_manifest.py`, `supabase/README.md`):
+  the app downloads new ones about once a day and keeps them for offline use.
+* Community clips: signed-in users can send a 5-second clip of themselves; the
+  admin approves it in the app and the "Publish community clips" GitHub Action
+  publishes it with their credit (`supabase/README.md`).
 
 ## Roadmap
 
@@ -166,7 +197,7 @@ tool/                       authoring helpers and screenshot renderer
   implementation is compile-checked only so far).
 * Payments for coach review (`Entitlements`).
 * Server-side scheduled clip cleanup (Edge Function).
-* Voice counting; real exercise clips.
+* Voice counting; community exercise clips (in progress).
 
 ## License
 
